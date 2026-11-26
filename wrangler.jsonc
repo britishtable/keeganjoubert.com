@@ -3,8 +3,12 @@
   // A fully static Astro site served with Workers Static Assets: no Worker code, just the built files.
   "name": "keeganjoubert-com",
   "compatibility_date": "2026-11-01",
+  // Only redirects www to the main address; everything else is the static files.
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
     // Pages are built as about.html etc.; /about serves about.html.
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page"
