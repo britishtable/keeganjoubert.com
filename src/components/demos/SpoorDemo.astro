@@ -1,90 +1,130 @@
 ---
-// KaapSpoor: scrub along the real Platteklip Gorge climb (Keegan's KaapSpoor line + Copernicus elevation).
-import profile from '../../data/platteklip.json';
+// KaapSpoor's route page for Platteklip Gorge, finished: the map in KaapSpoor's style with Keegan's hand-drawn route,
+// and the elevation profile. Scrubbing the profile moves a dot along the route on the map.
+import mapUrl from '../../assets/terrain/platteklip-map.svg?url';
+import data from '../../data/platteklip.json';
 
-const W = 600, H = 230, PAD = 10, LO = 300, HI = 1120;
+const { map, route, profile } = data;
+const W = 600, H = 150, PAD = 8, LO = 300, HI = 1120;
 const km = profile[profile.length - 1].km;
 const x = (d: number) => PAD + (d / km) * (W - 2 * PAD);
-const y = (m: number) => H - 8 - ((m - LO) / (HI - LO)) * (H - 20);
-const pts = profile.map(p => `${x(p.km).toFixed(1)},${y(p.m).toFixed(1)}`);
-const curve = `M${pts.join('L')}`;
+const y = (m: number) => H - 6 - ((m - LO) / (HI - LO)) * (H - 14);
+const curve = `M${profile.map(p => `${x(p.km).toFixed(1)},${y(p.m).toFixed(1)}`).join('L')}`;
 const area = `${curve}L${x(km).toFixed(1)},${H}L${PAD},${H}Z`;
-const trace = `M${profile.map(p => `${(14 + p.x * 102).toFixed(1)},${(14 + p.y * 102).toFixed(1)}`).join('L')}`;
-const start = profile[0].m, top = Math.max(...profile.map(p => p.m));
+const routeD = `M${route.map(p => p.join(',')).join('L')}`;
+const start = profile[0];
 ---
-<div class="spoor" data-demo role="group" aria-label="KaapSpoor demo: Platteklip Gorge elevation profile">
-  <p class="static">Platteklip Gorge: {km.toFixed(1)} km from {start} m to {top.toLocaleString('en')} m. In KaapSpoor you can run along a route's profile to see the distance, height and climb at any point.</p>
-  <div class="live" hidden>
-    <span class="mono">Platteklip Gorge · real climb</span>
-    <svg class="profile" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="slider" tabindex="0"
-      aria-label="Position along the climb" aria-valuemin="0" aria-valuemax={km.toFixed(2)} aria-valuenow="0" aria-valuetext="Start">
-      <path class="area" d={area} />
-      <path class="curve" d={curve} />
-      <line class="cursor" y1="0" y2={H} />
-      <circle class="ball" r="6" />
-    </svg>
-    <div class="readout">
-      <div><span class="mono">Distance</span><b data-readout="distance">0.0 km</b></div>
-      <div><span class="mono">Elevation</span><b data-readout="elevation">{start} m</b></div>
-      <div><span class="mono">Climbed</span><b data-readout="climbed">0 m</b></div>
+<div class="ks" role="group" aria-label="KaapSpoor demo">
+  <header class="appbar">
+    <span class="mark" aria-hidden="true"></span>
+    <h3>Platteklip Gorge</h3>
+    <span class="tag">In development</span>
+  </header>
+  <div class="body">
+    <p class="crumbs">Peninsula / Table Mountain / Front Face</p>
+    <dl class="facts">
+      <div><dt>Grade</dt><dd>1 ★</dd></div>
+      <div><dt>Time</dt><dd>1–3 h up</dd></div>
+      <div><dt>Height gain</dt><dd>680 m</dd></div>
+    </dl>
+    <div class="map">
+      <img src={mapUrl} alt="Map of the Platteklip Gorge route up Table Mountain's front face" width={map.width} height={map.height} loading="lazy" />
+      <svg viewBox={`0 0 ${map.width} ${map.height}`} aria-hidden="true">
+        <path class="casing" d={routeD} /><path class="route" d={routeD} />
+        <circle class="start" cx={route[0][0]} cy={route[0][1]} r="9" />
+        <circle class="dot" cx={start.at[0]} cy={start.at[1]} r="13" />
+      </svg>
+      <span class="attr">© OpenStreetMap · Copernicus DEM</span>
     </div>
-    <svg class="mini" viewBox="0 0 130 130" aria-hidden="true"><path d={trace} /><circle r="5" /></svg>
+    <div class="chart">
+      <svg class="profile" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="slider" tabindex="0"
+        aria-label="Position along the climb" aria-valuemin="0" aria-valuemax={km.toFixed(2)} aria-valuenow="0" aria-valuetext="Start, 0 km">
+        <path class="area" d={area} /><path class="curve" d={curve} />
+        <line class="cursor" x1={x(0)} x2={x(0)} y1="0" y2={H} />
+      </svg>
+      <span class="ball" aria-hidden="true" style={`left:${(x(0) / W) * 100}%; top:${(y(start.m) / H) * 100}%`}></span>
+    </div>
+    <div class="readout">
+      <div><span>Distance</span><b data-readout="distance">0.0 km</b></div>
+      <div><span>Elevation</span><b data-readout="elevation">{start.m} m</b></div>
+      <div><span>Climbed</span><b data-readout="climbed">0 m</b></div>
+    </div>
+    <p class="source">Line drawn from the Mountain Meanders description and from walking the route.</p>
   </div>
 </div>
 
-<script define:vars={{ profile, W, H, PAD, LO, HI }}>
-  // Plain script with the profile passed in: the data is small and needed as soon as you touch the chart.
-  const km = profile[profile.length - 1].km;
-  const x = d => PAD + (d / km) * (W - 2 * PAD);
-  const y = m => H - 8 - ((m - LO) / (HI - LO)) * (H - 20);
-  const climbedTo = []; let c = 0;
-  profile.forEach((p, i) => { if (i) c += Math.max(0, p.m - profile[i - 1].m); climbedTo.push(c); });
-
-  for (const root of document.querySelectorAll('.spoor[data-demo]')) {
-    root.querySelector('.live').hidden = false;
-    root.querySelector('.static').hidden = true;
-    const svg = root.querySelector('.profile'), cursor = svg.querySelector('.cursor'), ball = svg.querySelector('.ball');
-    const dot = root.querySelector('.mini circle');
-    const out = k => root.querySelector(`[data-readout="${k}"]`);
-    let at = 0;
-    const show = i => {
-      at = Math.max(0, Math.min(profile.length - 1, Math.round(i)));
-      const p = profile[at];
-      cursor.setAttribute('x1', x(p.km)); cursor.setAttribute('x2', x(p.km));
-      ball.setAttribute('cx', x(p.km)); ball.setAttribute('cy', y(p.m));
-      dot.setAttribute('cx', 14 + p.x * 102); dot.setAttribute('cy', 14 + p.y * 102);
-      out('distance').textContent = `${p.km.toFixed(1)} km`;
-      out('elevation').textContent = `${p.m.toLocaleString('en')} m`;
-      out('climbed').textContent = `${Math.round(climbedTo[at]).toLocaleString('en')} m`;
-      svg.setAttribute('aria-valuenow', p.km.toFixed(2));
-      svg.setAttribute('aria-valuetext', `${p.km.toFixed(1)} km, ${p.m} metres`);
-    };
-    const fromPointer = e => { const r = svg.getBoundingClientRect(); show(((e.clientX - r.left) / r.width) * (profile.length - 1)); };
-    svg.addEventListener('pointermove', fromPointer);
-    svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); fromPointer(e); });
-    svg.addEventListener('keydown', e => {
-      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
-      if (step !== undefined) { e.preventDefault(); show(at + step); }
-      else if (e.key === 'Home') { e.preventDefault(); show(0); }
-      else if (e.key === 'End') { e.preventDefault(); show(profile.length - 1); }
-    });
-    show(0);
-  }
-</script>
-
 <style>
-  .spoor { position: relative; border-radius: 20px; background: var(--ink-2); border: 1px solid var(--line); padding: 20px; min-height: 380px; }
-  .static { color: var(--soft); margin: 0; }
-  .profile { width: 100%; height: 230px; margin-top: 10px; cursor: crosshair; touch-action: pan-y; }
-  .profile:focus-visible { outline: 2px solid var(--spoor); outline-offset: 4px; }
-  .area { fill: color-mix(in srgb, var(--spoor) 18%, transparent); }
-  .curve { fill: none; stroke: var(--spoor); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
-  .cursor { stroke: #fff; stroke-opacity: 0.35; vector-effect: non-scaling-stroke; }
-  .ball { fill: var(--spoor); stroke: var(--ink); stroke-width: 2; }
-  .readout { display: flex; gap: 28px; margin-top: 10px; }
-  .readout b { display: block; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
-  .mini { position: absolute; right: 20px; bottom: 20px; width: 130px; height: 130px; border-radius: 14px; background: #10171b; border: 1px solid var(--line); }
-  .mini path { fill: none; stroke: var(--spoor); stroke-width: 2; stroke-dasharray: 3 4; }
-  .mini circle { fill: var(--spoor); }
-  @media (max-width: 860px) { .mini { display: none; } .readout { gap: 18px; } .readout b { font-size: 21px; } }
+  /* KaapSpoor's own palette: warm paper map, brown contours, terracotta route. */
+  .ks { --paper: #f4f1ea; --card: #fbf9f4; --text: #2b241d; --muted: #6f6253; --brown: #8a5a3b; --route: #c4552b; --line: #e3dccd;
+    flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--card); color: var(--text); font: 13px/1.35 var(--sans); color-scheme: light; }
+  .appbar { flex: none; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+  .mark { width: 24px; height: 24px; border-radius: 7px; background: var(--route) url('/icons/kaapspoor.svg') center / cover; }
+  .appbar h3 { flex: 1; margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+  .tag { padding: 2px 8px; border-radius: 99px; background: #f1e4d6; color: #8a4a2a; font-size: 10px; font-weight: 600; }
+  .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 14px; }
+  .crumbs { margin: 0 0 8px; font-size: 11px; color: var(--muted); }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 10px; }
+  .facts div { padding: 7px 8px; border-radius: 10px; background: var(--paper); }
+  .facts dt { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .facts dd { margin: 2px 0 0; font-size: 13px; font-weight: 600; }
+  .map { position: relative; aspect-ratio: 560 / 400; border-radius: 12px; overflow: hidden; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+  .map img, .map svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .casing { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+  .route { fill: none; stroke: var(--route); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .start { fill: #fff; stroke: var(--route); stroke-width: 4.5; }
+  .dot { fill: var(--route); stroke: #fff; stroke-width: 5; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3)); }
+  .attr { position: absolute; right: 6px; bottom: 4px; font-size: 8.5px; color: var(--muted); background: rgba(244, 241, 234, 0.85); padding: 1px 5px; border-radius: 6px; }
+  .chart { position: relative; margin-top: 12px; }
+  .profile { display: block; width: 100%; height: 108px; cursor: ew-resize; touch-action: pan-y; border-radius: 8px; }
+  .profile:focus-visible { outline: 2px solid var(--route); outline-offset: 3px; }
+  .area { fill: rgba(196, 85, 43, 0.14); }
+  .curve { fill: none; stroke: var(--route); stroke-width: 2.2; vector-effect: non-scaling-stroke; }
+  .cursor { stroke: var(--text); stroke-opacity: 0.25; vector-effect: non-scaling-stroke; }
+  /* A real circle over the stretched chart, so it stays round. */
+  .ball { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: var(--route); box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+  .readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .readout span { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .readout b { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .source { margin: 10px 0 0; font-size: 10.5px; color: var(--muted); }
 </style>
+
+<script>
+  import data from '../../data/platteklip.json';
+
+  const { profile } = data;
+  const W = 600, H = 150, PAD = 8, LO = 300, HI = 1120;
+  const km = profile[profile.length - 1].km;
+  const x = (d: number) => PAD + (d / km) * (W - 2 * PAD);
+  const y = (m: number) => H - 6 - ((m - LO) / (HI - LO)) * (H - 14);
+  const climbed: number[] = [];
+  profile.reduce((sum, p, i) => { const s = i ? sum + Math.max(0, p.m - profile[i - 1].m) : 0; climbed.push(s); return s; }, 0);
+
+  const root = document.querySelector<HTMLElement>('.ks')!;
+  const slider = root.querySelector<SVGSVGElement>('.profile')!;
+  const cursor = slider.querySelector('.cursor')!, ball = root.querySelector<HTMLElement>('.chart .ball')!, dot = root.querySelector('.map .dot')!;
+  const out = (k: string) => root.querySelector<HTMLElement>(`[data-readout="${k}"]`)!;
+  let at = 0;
+  function show(i: number) {
+    at = Math.max(0, Math.min(profile.length - 1, Math.round(i)));
+    const p = profile[at];
+    cursor.setAttribute('x1', String(x(p.km))); cursor.setAttribute('x2', String(x(p.km)));
+    ball.style.left = `${(x(p.km) / W) * 100}%`; ball.style.top = `${(y(p.m) / H) * 100}%`;
+    dot.setAttribute('cx', String(p.at[0])); dot.setAttribute('cy', String(p.at[1]));
+    out('distance').textContent = `${p.km.toFixed(1)} km`;
+    out('elevation').textContent = `${p.m.toLocaleString('en')} m`;
+    out('climbed').textContent = `${Math.round(climbed[at]).toLocaleString('en')} m`;
+    slider.setAttribute('aria-valuenow', p.km.toFixed(2));
+    slider.setAttribute('aria-valuetext', `${p.km.toFixed(1)} km, ${p.m} metres`);
+  }
+  const fromPointer = (e: PointerEvent) => { const r = slider.getBoundingClientRect(); show(((e.clientX - r.left) / r.width) * (profile.length - 1)); };
+  slider.addEventListener('pointermove', fromPointer);
+  slider.addEventListener('pointerdown', fromPointer);
+  slider.addEventListener('keydown', e => {
+    const step = ({ ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 } as Record<string, number>)[e.key];
+    if (step !== undefined) { e.preventDefault(); show(at + step); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(profile.length - 1); }
+  });
+  show(0);
+  addEventListener('demo:still', e => { if ((e as CustomEvent).detail === 'kaapspoor') show(Math.round(profile.length * 0.62)); });
+</script>

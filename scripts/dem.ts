@@ -52,9 +52,13 @@ export async function readRegion(bbox: Bbox, cols: number): Promise<ElevGrid> {
         rasters.set(key, raster);
       }
       const [tw, ts, te, tn] = raster.bbox;
-      const px = Math.min(raster.w - 1, Math.max(0, Math.round(((lon - tw) / (te - tw)) * (raster.w - 1))));
-      const py = Math.min(raster.h - 1, Math.max(0, Math.round(((tn - lat) / (tn - ts)) * (raster.h - 1))));
-      data[r * cols + c] = Math.max(0, raster.values[py * raster.w + px]);
+      // Blend the four surrounding cells, so a fine grid doesn't turn the 30 m cells into steps.
+      const fx = Math.min(raster.w - 1, Math.max(0, ((lon - tw) / (te - tw)) * (raster.w - 1)));
+      const fy = Math.min(raster.h - 1, Math.max(0, ((tn - lat) / (tn - ts)) * (raster.h - 1)));
+      const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(x0 + 1, raster.w - 1), y1 = Math.min(y0 + 1, raster.h - 1);
+      const tx = fx - x0, ty = fy - y0, v = (x: number, y: number) => raster.values[y * raster.w + x];
+      const top = v(x0, y0) * (1 - tx) + v(x1, y0) * tx, bottom = v(x0, y1) * (1 - tx) + v(x1, y1) * tx;
+      data[r * cols + c] = Math.max(0, top * (1 - ty) + bottom * ty);
     }
   }
   return { west, south, east, north, width: cols, height: rows, data };

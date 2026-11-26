@@ -2,35 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // Student Trove: see trove.spec.ts
 
-test.describe('KaapSpoor demo', () => {
-  test.beforeEach(async ({ page }) => { await page.goto('/'); await page.locator('#kaapspoor').scrollIntoViewIfNeeded(); });
-
-  test('shows the real Platteklip Gorge climb', async ({ page }) => {
-    const slider = page.locator('#kaapspoor [role="slider"]');
-    await expect(slider).toHaveAttribute('aria-valuemin', '0');
-    const max = Number(await slider.getAttribute('aria-valuemax'));
-    expect(max).toBeGreaterThan(1.8); expect(max).toBeLessThan(2.4);
-    await expect(page.locator('#kaapspoor [data-readout="elevation"]')).toHaveText(/^3[6-9]\d m$/);
-  });
-
-  test('moving along the profile updates distance, elevation and climb', async ({ page }) => {
-    const svg = page.locator('#kaapspoor .profile');
-    const box = (await svg.boundingBox())!;
-    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2);
-    await expect(page.locator('#kaapspoor [data-readout="distance"]')).toHaveText(/^1\.[3-5] km$/);
-    const climbed = await page.locator('#kaapspoor [data-readout="climbed"]').innerText();
-    expect(parseInt(climbed)).toBeGreaterThan(300);
-  });
-
-  test('works with the arrow keys too', async ({ page }) => {
-    const slider = page.locator('#kaapspoor [role="slider"]');
-    await slider.focus();
-    for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight');
-    expect(Number(await slider.getAttribute('aria-valuenow'))).toBeGreaterThan(0.1);
-    await page.keyboard.press('End');
-    await expect(page.locator('#kaapspoor [data-readout="elevation"]')).toHaveText(/^1,0[5-9]\d m$/);
-  });
-});
+// KaapSpoor: see spoor.spec.ts
 
 test.describe('TrekBoard demo', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); await page.locator('#trekboard').scrollIntoViewIfNeeded(); });
