@@ -3,8 +3,8 @@ import '../styles/global.css';
 import TopBar from '../components/TopBar.astro';
 import Footer from '../components/Footer.astro';
 
-interface Props { title: string; description: string; accent?: string }
-const { title, description, accent } = Astro.props;
+interface Props { title: string; description: string; accent?: string; noindex?: boolean }
+const { title, description, accent, noindex = false } = Astro.props;
 // Pages are built as plain files (about.html) but served without the extension.
 const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1'), Astro.site);
 const image = new URL('/og.png', Astro.site);
@@ -17,7 +17,7 @@ const image = new URL('/og.png', Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

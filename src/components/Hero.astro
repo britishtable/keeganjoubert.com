@@ -13,7 +13,8 @@ import terrain from '../assets/terrain/peninsula.svg?url';
 </header>
 
 <style>
-  .hero { position: relative; height: 100vh; min-height: 640px; overflow: hidden; }
+  /* svh: the height with phone browser bars showing, so they never cover the bottom of the hero. */
+  .hero { position: relative; height: 100vh; height: 100svh; min-height: 640px; overflow: hidden; }
   .terrain { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; }
   .glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(600px circle at var(--mx, 70%) var(--my, 40%), rgba(233, 163, 127, 0.1), transparent 60%); }
   .fade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(13, 18, 21, 0.25), rgba(13, 18, 21, 0) 40%, var(--ink) 98%); }
@@ -28,7 +29,9 @@ import terrain from '../assets/terrain/peninsula.svg?url';
   // A soft light follows the pointer. Nothing moves on its own.
   const hero = document.querySelector<HTMLElement>('.hero');
   hero?.addEventListener('pointermove', e => {
-    hero.style.setProperty('--mx', `${e.clientX}px`);
-    hero.style.setProperty('--my', `${e.clientY}px`);
+    // Relative to the hero itself, so the light stays under the pointer after scrolling.
+    const r = hero.getBoundingClientRect();
+    hero.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    hero.style.setProperty('--my', `${e.clientY - r.top}px`);
   });
 </script>

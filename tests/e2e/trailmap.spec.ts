@@ -23,9 +23,9 @@ test('lists the sections top to bottom, like the page', async ({ page }) => {
 test('marks where you are', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(toSection('kaapspoor'));
-  await expect(page.locator('nav.trail a[aria-current="true"]')).toHaveAttribute('aria-label', 'KaapSpoor');
+  await expect(page.locator('nav.trail a[aria-current="location"]')).toHaveAttribute('aria-label', 'KaapSpoor');
   await page.evaluate(toSection('mountains'));
-  await expect(page.locator('nav.trail a[aria-current="true"]')).toHaveAttribute('aria-label', 'Mountains');
+  await expect(page.locator('nav.trail a[aria-current="location"]')).toHaveAttribute('aria-label', 'Mountains');
 });
 
 test('clicking a dot takes you there', async ({ page }) => {

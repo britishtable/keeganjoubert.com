@@ -29,10 +29,10 @@ const d = `M${pts.map(p => p.join(',')).join(' L')}`;
   .done { fill: none; stroke: var(--trail); stroke-width: 2; }
   a { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; display: grid; place-items: center; }
   a::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); border: 2.5px solid var(--c); transition: transform 0.15s; }
-  a:hover::before, a[aria-current="true"]::before { transform: scale(1.35); }
-  a[aria-current="true"]::before { background: var(--c); }
+  a:hover::before, a[aria-current="location"]::before { transform: scale(1.35); }
+  a[aria-current="location"]::before { background: var(--c); }
   .tip { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); font: 500 11px var(--mono); color: var(--dim); white-space: nowrap; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
-  a:hover .tip, a:focus-visible .tip, a[aria-current="true"] .tip { opacity: 1; }
+  a:hover .tip, a:focus-visible .tip, a[aria-current="location"] .tip { opacity: 1; }
   @media (max-width: 860px) { .trail { display: none; } }
 </style>
 
@@ -42,13 +42,19 @@ const d = `M${pts.map(p => p.join(',')).join(' L')}`;
   const links = [...nav.querySelectorAll('a')];
   const sections = links.map(a => document.getElementById(a.hash.slice(1))!);
   const length = done.getTotalLength();
+  let current = -1;
   done.style.strokeDasharray = String(length);
 
   function update() {
     nav.classList.toggle('on', scrollY > innerHeight * 0.6);
     let here = 0;
     sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.5) here = i; });
-    links.forEach((a, i) => a.setAttribute('aria-current', String(i === here)));
+    // Only touch the DOM when the section actually changes.
+    if (here !== current) {
+      links[current]?.removeAttribute('aria-current');
+      links[here].setAttribute('aria-current', 'location');
+      current = here;
+    }
     const max = document.documentElement.scrollHeight - innerHeight;
     done.style.strokeDashoffset = String(length * (1 - Math.min(1, scrollY / Math.max(1, max))));
   }
