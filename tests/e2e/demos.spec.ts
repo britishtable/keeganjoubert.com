@@ -1,55 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Student Trove demo', () => {
-  test.beforeEach(async ({ page }) => { await page.goto('/'); await page.locator('#student-trove').scrollIntoViewIfNeeded(); });
-  const demo = (page: import('@playwright/test').Page) => page.locator('#student-trove [data-demo]');
-
-  test('snapping the timetable turns the photo into a week of classes', async ({ page }) => {
-    await demo(page).getByRole('button', { name: 'Snap the timetable' }).click();
-    await expect(demo(page).locator('.week .class')).toHaveCount(8);
-    await expect(demo(page).locator('.photo')).toBeHidden();
-  });
-
-  test('the features are tabs you can move between with the arrow keys', async ({ page }) => {
-    const tabs = demo(page).getByRole('tab');
-    await expect(tabs).toHaveText(['Timetable', 'Recurring tasks', 'Attendance', 'Workload']);
-    await tabs.first().focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-    await expect(demo(page).getByRole('tabpanel')).toHaveCount(1);
-    await expect(demo(page).getByRole('tabpanel')).toContainText('Weekly revision');
-  });
-
-  test('ticking off a recurring task brings up the next one a week later', async ({ page }) => {
-    await demo(page).getByRole('tab', { name: 'Recurring tasks' }).click();
-    const due = demo(page).locator('[data-due]');
-    const before = await due.getAttribute('data-due');
-    await demo(page).getByRole('button', { name: 'Mark done' }).click();
-    await expect(due).not.toHaveAttribute('data-due', before!);
-    const days = (Date.parse((await due.getAttribute('data-due'))!) - Date.parse(before!)) / 86400000;
-    expect(days).toBe(7);
-  });
-
-  test('missing classes counts down to the limit and warns before it', async ({ page }) => {
-    await demo(page).getByRole('tab', { name: 'Attendance' }).click();
-    const miss = demo(page).getByRole('button', { name: 'Miss a class' });
-    const left = demo(page).locator('[data-left]');
-    await expect(left).toHaveText(/2 absences left/);
-    await miss.click();
-    await expect(left).toHaveText(/1 absence left/);
-    await expect(demo(page).locator('.warning')).toBeVisible();
-    await miss.click();
-    await expect(left).toHaveText(/No absences left/);
-    await expect(miss).toBeDisabled();
-  });
-
-  test('the workload heatmap tells you what is due on a day', async ({ page }) => {
-    await demo(page).getByRole('tab', { name: 'Workload' }).click();
-    const busy = demo(page).locator('.heat [data-count="3"]').first();
-    await busy.focus();
-    await expect(demo(page).locator('.heat-detail')).toContainText('3 tasks due');
-  });
-});
+// Student Trove: see trove.spec.ts
 
 test.describe('KaapSpoor demo', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); await page.locator('#kaapspoor').scrollIntoViewIfNeeded(); });

@@ -1,160 +1,312 @@
 ---
-// Student Trove: snap a timetable into a week, then try three of the features students use most.
-const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-const hours = ['8:00', '9:00', '10:00', '11:00', '12:00', '13:00'];
-const classes: [string, number, number, string][] = [
-  ['CSC3002F', 0, 0, '#b9a6e8'], ['BUS2010S', 1, 1, '#9ad1a4'], ['CSC3002F', 2, 0, '#b9a6e8'], ['STA2020F', 3, 2, '#f0b47a'],
-  ['BUS2010S', 1, 3, '#9ad1a4'], ['CSC3003S', 4, 1, '#88b8e8'], ['STA2020F', 0, 4, '#f0b47a'], ['CSC3003S', 2, 4, '#88b8e8'],
-];
-// Four weeks of how many tasks are due each weekday.
-const heat = [[0, 1, 0, 2, 1], [1, 0, 3, 1, 0], [2, 1, 1, 4, 2], [0, 3, 1, 0, 1]];
+// Student Trove, copied from the real app: Home, Timetable, Calendar and Courses with its own bottom navigation.
+// Look taken from the app's screens; behaviour and wording from the app itself (see src/lib/demos/trove.ts).
+const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const hours = [8, 9, 10, 11, 12, 13, 14, 15];
+const label = (h: number) => (h === 12 ? '12 PM' : h > 12 ? `${h - 12} PM` : `${h} AM`);
+// September 2026 starts on a Tuesday; tasks due per day drive the workload shading.
+const load: Record<number, number> = { 1: 1, 3: 2, 4: 1, 8: 3, 10: 1, 14: 2, 15: 4, 17: 2, 21: 1, 22: 3, 24: 4, 25: 2, 28: 2, 29: 1 };
+const icon = {
+  home: '<path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M9.5 20v-5.5h5V20"/>',
+  timetable: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+  calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  courses: '<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>',
+  scan: '<path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><rect x="8.5" y="8.5" width="7" height="7" rx="1"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+  user: '<circle cx="10" cy="8.5" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="18" cy="17" r="2.2"/>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>',
+};
+const svg = (name: keyof typeof icon) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon[name]}</svg>`;
+const tiles = [['Timer', '#fde7d4'], ['Add Task', '#dbeafe'], ['Add Class', '#d6f5ec'], ['Week', '#efe2fb'], ['Grades', '#dff3e2'], ['Planner', '#e2e8f8'], ['Insights', '#fdf1d2'], ['Import', '#d9f1f7']];
 ---
-<div class="trove" data-demo role="group" aria-label="Student Trove demo">
-  <p class="static">In the app, a photo of a printed timetable becomes a colour-coded week. Tasks repeat on their own with reminders, attendance counts down to each course's absence limit, and a heatmap shows which days are busiest.</p>
-  <div class="live" hidden>
-    <div class="tabs" role="tablist" aria-label="Features">
-      <button role="tab" id="tt-tab-0" aria-controls="tt-0" aria-selected="true">Timetable</button>
-      <button role="tab" id="tt-tab-1" aria-controls="tt-1" aria-selected="false" tabindex="-1">Recurring tasks</button>
-      <button role="tab" id="tt-tab-2" aria-controls="tt-2" aria-selected="false" tabindex="-1">Attendance</button>
-      <button role="tab" id="tt-tab-3" aria-controls="tt-3" aria-selected="false" tabindex="-1">Workload</button>
-    </div>
+<div class="st" role="group" aria-label="Student Trove demo">
+  <header class="appbar">
+    <span class="ic" set:html={svg('user')} />
+    <h3>Home</h3>
+    <span class="right">
+      <button class="ic scan" aria-label="Scan a timetable" hidden set:html={svg('scan')} />
+      <span class="ic settings" hidden set:html={svg('gear')} />
+      <span class="ic search" set:html={svg('search')} />
+    </span>
+  </header>
 
-    <div class="panel" role="tabpanel" id="tt-0" aria-labelledby="tt-tab-0">
-      <div class="stage">
-        <div class="photo"><span class="mono">Timetable — Sem 2</span><div class="paper-grid">{Array.from({ length: 30 }, () => <i />)}</div>
-          {classes.map(([name, d, h]) => <span class="scribble" style={`left:${8 + d * 18}%; top:${22 + h * 12.5}%`}>{name}</span>)}
-        </div>
-        <div class="week" aria-label="Your week">
-          <b></b>{days.map(d => <b>{d}</b>)}
-          {hours.map((h, i) => <b style={`grid-column:1; grid-row:${i + 2}`}>{h}</b>)}
-          {classes.map(([name, d, h, c], i) => <span class="class" style={`grid-column:${d + 2}; grid-row:${h + 2}; background:${c}; --i:${i}`}>{name}</span>)}
-        </div>
+  <div class="body">
+    <section class="screen" role="tabpanel" id="st-home" aria-labelledby="st-tab-home">
+      <p class="sub">Semester 2 2026 · Monday, 28 September</p>
+      <div class="stats"><div><b>2</b><span>Tasks Due</span></div><div><b>2</b><span>Classes Today</span></div></div>
+      <div class="tiles" aria-hidden="true">{tiles.map(([n, c]) => <span><i style={`background:${c}`}></i>{n}</span>)}</div>
+      <h4>Sessions Today</h4>
+      <div class="session" data-session="programming" style="--c:#7e57c2">
+        <div><strong>CSC 3003S Advanced Programming &amp; Algorithms</strong><small>08:00 · CS 14</small><span class="att-status" aria-live="polite"></span></div>
+        <button class="mark">Mark Attendance</button>
       </div>
-      <button class="act snap">Snap the timetable</button>
-    </div>
-
-    <div class="panel" role="tabpanel" id="tt-1" aria-labelledby="tt-tab-1" hidden>
-      <div class="task">
-        <div><strong>Weekly revision: Networks</strong><span class="mono">Every week · reminders 1 day and 1 hour before</span></div>
-        <p class="due">Due <time data-due="2026-12-01">Tue 1 Dec</time></p>
-        <button class="act done">Mark done</button>
+      <div class="session" data-session="networks" style="--c:#5c6bc0">
+        <div><strong>CSC 3002F Networks &amp; Operating Systems</strong><small>13:00 · ENG 220</small><span class="att-status" aria-live="polite"></span></div>
+        <button class="mark">Mark Attendance</button>
       </div>
-      <ul class="history" aria-live="polite"></ul>
-    </div>
+      <p class="notice" aria-live="polite"></p>
+    </section>
 
-    <div class="panel" role="tabpanel" id="tt-2" aria-labelledby="tt-tab-2" hidden>
-      <div class="course"><strong>CSC3002F Networks</strong><span class="mono">4 absences allowed</span></div>
-      <div class="meter" aria-hidden="true"><i class="used"></i><i class="used"></i><i></i><i></i></div>
-      <p data-left aria-live="polite">2 absences left</p>
-      <p class="warning" hidden>One more and you've hit the limit.</p>
-      <button class="act miss">Miss a class</button>
-    </div>
-
-    <div class="panel" role="tabpanel" id="tt-3" aria-labelledby="tt-tab-3" hidden>
-      <div class="heat" aria-label="Tasks due per day, four weeks">
-        {days.map(d => <b>{d}</b>)}
-        {heat.flatMap((week, w) => week.map((count, d) => (
-          <button data-count={count} data-label={`${days[d]}, week ${w + 1}`} style={`--k:${count / 4}`} aria-label={`${days[d]}, week ${w + 1}: ${count} due`}></button>
-        )))}
+    <section class="screen" role="tabpanel" id="st-timetable" aria-labelledby="st-tab-timetable" hidden>
+      <div class="grid">
+        <span class="corner"></span>
+        {days.map((d, i) => <span class:list={['day-head', { today: i === 0 }]}>{d}</span>)}
+        {hours.map((h, r) => <span class="hour" style={`grid-row:${r + 2}`}>{label(h)}</span>)}
+        {hours.map((_, r) => days.map((__, c) => <i class="cell" style={`grid-row:${r + 2}; grid-column:${c + 2}`}></i>))}
       </div>
-      <p class="heat-detail" aria-live="polite">Hover or focus a day.</p>
+      <p class="empty">No classes yet. Tap <span class="ic inline" set:html={svg('scan')} /> to import your timetable.</p>
+      <span class="fab" aria-hidden="true">+</span>
+    </section>
+
+    <section class="screen" role="tabpanel" id="st-calendar" aria-labelledby="st-tab-calendar" hidden>
+      <div class="month">
+        <p class="mname">September 2026</p>
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => <b>{d}</b>)}
+        <span></span>
+        {Array.from({ length: 30 }, (_, i) => i + 1).map(d => <span class:list={['d', { today: d === 28 }]} data-heat={Math.min(4, load[d] ?? 0)}>{d}</span>)}
+      </div>
+      <h4>Monday, 28 September</h4>
+      <label class="task">
+        <input type="checkbox" />
+        <span><strong>Weekly revision: Networks</strong><small>Repeats weekly · reminders 1 day and 1 hour before</small><small class="due" data-due="2026-09-28">Due Mon 28 Sep</small></span>
+      </label>
+      <ul class="done" aria-live="polite"></ul>
+    </section>
+
+    <section class="screen" role="tabpanel" id="st-courses" aria-labelledby="st-tab-courses" hidden>
+      <div class="course" data-course="networks" style="--c:#5c6bc0"><strong>CSC3002F</strong><span>Networks &amp; Operating Systems</span><small class="att"></small><i class="meter"><i></i></i></div>
+      <div class="course" data-course="programming" style="--c:#7e57c2"><strong>CSC3003S</strong><span>Advanced Programming &amp; Algorithms</span><small class="att"></small><i class="meter"><i></i></i></div>
+      <div class="course" style="--c:#8d6e63"><strong>BUS2010S</strong><span>Marketing I</span><small>No absence limit set</small></div>
+    </section>
+  </div>
+
+  <nav class="nav" role="tablist" aria-label="Student Trove">
+    {(['home', 'timetable', 'calendar', 'courses'] as const).map((k, i) => (
+      <button role="tab" id={`st-tab-${k}`} aria-controls={`st-${k}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+        <span set:html={svg(k)} /><span>{k[0].toUpperCase() + k.slice(1)}</span>
+      </button>
+    ))}
+  </nav>
+
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Smart Import" hidden>
+    <p class="sheet-title">Smart Import</p>
+    <div class="photo" aria-hidden="true"><span>TIMETABLE — SEM 2</span>{Array.from({ length: 25 }, (_, k) => <i style={`grid-column:${(k % 5) + 1}; grid-row:${Math.floor(k / 5) + 2}`} />)}
+      {[['CSC3003S', 1, 1], ['FTX2020F', 2, 2], ['BUS2010S A', 1, 3], ['BUS2010S A', 3, 3], ['CSC3002F', 1, 4], ['BUS3038S', 2, 4], ['CSC3002F', 4, 4], ['BUS3039F', 3, 5]].map(([n, c, r]) => <b style={`grid-column:${c}; grid-row:${Number(r) + 1}`}>{n}</b>)}
+    </div>
+    <p class="found">Found 11 classes across 7 days, including Week A / Week B.</p>
+    <div class="row"><button class="ghost cancel-import">Cancel</button><button class="fill do-import">Import 11 classes</button></div>
+  </div>
+
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="st-att-title" hidden>
+    <div class="box">
+      <p id="st-att-title" class="dtitle">Mark Attendance</p>
+      <p>Did you attend this class?</p>
+      <div class="row"><button class="ghost" data-choice="cancelled">Cancelled</button><button class="ghost" data-choice="missed">Missed</button><button class="fill" data-choice="attended">Attended</button></div>
     </div>
   </div>
 </div>
 
 <style>
-  .trove { --c: var(--trove); border-radius: 20px; background: var(--ink-2); border: 1px solid var(--line); padding: 20px; min-height: 420px; }
-  .static { color: var(--soft); margin: 0; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-  [role="tab"] { padding: 6px 12px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, 0.06); color: var(--dim); font: 500 13px var(--sans); cursor: pointer; }
-  [role="tab"][aria-selected="true"] { background: color-mix(in srgb, var(--c) 22%, var(--ink-2)); color: var(--text); }
-  .act { padding: 9px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 12%, var(--ink)); color: var(--text); font: 500 14px var(--sans); cursor: pointer; transition: background 0.15s; }
-  .act:hover:not(:disabled) { background: color-mix(in srgb, var(--c) 24%, var(--ink)); }
-  .act:disabled { opacity: 0.45; cursor: default; }
+  /* Student Trove's own look: cool grey-white surfaces, white cards, Material blue, the course palette. */
+  .st { --bg: #f3f5f8; --card: #fff; --text: #1b1f24; --muted: #5f6670; --line: #e2e6ec; --blue: #3d63b8; --blue-soft: #dbe5fb;
+    position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 13px/1.35 var(--sans); color-scheme: light; }
+  .st button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  .st :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .appbar { flex: none; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; height: 46px; padding: 0 10px; }
+  .appbar h3 { margin: 0; text-align: center; font-size: 17px; font-weight: 500; letter-spacing: 0; color: var(--text); }
+  .right { display: flex; gap: 2px; justify-content: flex-end; min-width: 40px; }
+  .ic { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: #3a4048; }
+  .ic :global(svg) { width: 21px; height: 21px; }
+  button.ic:hover { background: rgba(61, 99, 184, 0.08); }
+  .ic.inline { width: 18px; height: 18px; vertical-align: -4px; }
+  .ic.inline :global(svg) { width: 16px; height: 16px; }
+  .ic[hidden] { display: none; }
+  .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .screen { padding: 4px 12px 16px; }
+  .screen[hidden] { display: none; }
+  h4 { margin: 14px 2px 8px; font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--text); }
+  .sub { margin: 0 2px 10px; font-size: 11.5px; color: var(--muted); }
 
-  .stage { position: relative; height: 290px; margin-bottom: 14px; }
-  .photo { position: absolute; inset: 8px 24px 16px 8px; background: #d8d4c9; border-radius: 6px; transform: rotate(-4deg) skewX(-3deg); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); filter: sepia(0.12); transition: opacity 0.3s, transform 0.45s; }
-  .photo .mono { position: absolute; top: 10px; left: 12px; color: #57524a; }
-  .paper-grid { position: absolute; inset: 32px 10px 10px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(6, 1fr); border-top: 1px solid #a9a397; border-left: 1px solid #a9a397; }
-  .paper-grid i { border-right: 1px solid #a9a397; border-bottom: 1px solid #a9a397; }
-  .scribble { position: absolute; font: 600 10.5px var(--mono); color: #3d3a35; transform: rotate(-1deg); }
-  .week { position: absolute; inset: 0; display: grid; grid-template-columns: 40px repeat(5, minmax(0, 1fr)); grid-template-rows: 22px repeat(6, 1fr); gap: 4px; opacity: 0; pointer-events: none; transition: opacity 0.25s 0.15s; }
-  .week b { font: 500 10px var(--mono); color: var(--dim); text-align: center; align-self: center; }
-  .class { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 6px; padding: 4px 6px; font: 600 10.5px var(--mono); color: #1d1a16; transform: scale(0.85); opacity: 0; transition: transform 0.3s, opacity 0.3s; transition-delay: calc(0.15s + var(--i) * 30ms); }
-  .snapped .photo { opacity: 0; transform: rotate(-9deg) translateY(30px) scale(0.92); }
-  .snapped .week { opacity: 1; pointer-events: auto; }
-  .snapped .class { transform: none; opacity: 1; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stats div { padding: 10px 12px; border-radius: 12px; background: #e9edf3; }
+  .stats b { display: block; font-size: 20px; font-weight: 600; color: #3a3570; }
+  .stats span { font-size: 11px; color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 4px; margin-top: 12px; text-align: center; font-size: 9.5px; color: var(--muted); }
+  .tiles span { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tiles i { width: 30px; height: 30px; border-radius: 9px; }
+  .session { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 10px 10px 10px 12px; border-radius: 12px; background: var(--card); border-left: 3px solid var(--c); box-shadow: 0 1px 2px rgba(20, 30, 50, 0.06); }
+  .session > div { flex: 1; min-width: 0; }
+  .session strong { display: block; font-size: 12.5px; font-weight: 600; }
+  .session small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 2px; }
+  .att-status:not(:empty) { display: inline-block; margin-top: 5px; padding: 1px 8px; border-radius: 99px; font-size: 10px; font-weight: 600; background: #e9edf3; }
+  .att-status[data-v="missed"] { background: #fde3df; color: #a2321f; }
+  .att-status[data-v="attended"] { background: #dcf2e3; color: #1d6b3a; }
+  .st .mark { flex: none; padding: 7px 10px; border-radius: 8px; border: 1px solid #c7ccd4; background: #eef0f3; font-size: 11px; transition: background 0.12s; }
+  .st .mark:hover { background: #e3e6eb; }
+  .notice:not(:empty) { margin: 10px 2px 0; padding: 9px 11px; border-radius: 10px; background: #fff4e0; color: #7a4b00; font-size: 11.5px; }
 
-  .task { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border-left: 3px solid var(--c); }
-  .task strong { display: block; font-size: 17px; }
-  .due { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
-  .task .act { justify-self: start; }
-  .history { list-style: none; padding: 0; margin: 14px 0 0; color: var(--dim); font: 13px var(--mono); }
-  .history :global(li) { padding: 4px 0; }
+  .grid { position: relative; display: grid; grid-template-columns: 30px repeat(7, minmax(0, 1fr)); grid-template-rows: 26px repeat(8, 44px); }
+  .day-head { align-self: center; text-align: center; font-size: 9px; color: var(--muted); padding: 4px 0; border-radius: 6px; }
+  .day-head.today { background: var(--blue-soft); color: #1e3f86; font-weight: 600; }
+  .hour { grid-column: 1; font-size: 8px; color: var(--muted); padding-top: 2px; }
+  .cell { border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .grid :global(.cls) { position: relative; z-index: 1; margin: 1px; padding: 3px; border-radius: 6px; color: #fff; font-size: 8px; font-weight: 600; line-height: 1.15; overflow: hidden; word-break: break-all; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); animation: in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 18ms); }
+  .grid :global(.wk) { position: absolute; right: 2px; bottom: 2px; width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); display: grid; place-items: center; font-size: 7px; }
+  @keyframes in { from { opacity: 0; transform: scale(0.92); } }
+  .empty { margin: 14px 4px 0; text-align: center; color: var(--muted); font-size: 12px; }
+  .empty[hidden] { display: none; }
+  .fab { position: absolute; right: 14px; bottom: 70px; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); font-size: 24px; box-shadow: 0 2px 6px rgba(20, 40, 90, 0.18); }
 
-  .course { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
-  .course strong { font-size: 17px; }
-  .meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .meter i { height: 14px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); transition: background 0.2s; }
-  .meter i.used { background: var(--c); }
-  [data-left] { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 16px 0 6px; }
-  .warning { color: #f0a36a; margin: 0 0 14px; }
+  .month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; padding: 8px; border-radius: 14px; background: var(--card); }
+  .mname { grid-column: 1 / -1; margin: 0 0 4px; font-weight: 600; font-size: 13px; }
+  .month b { font-size: 9.5px; font-weight: 500; color: var(--muted); }
+  .d { padding: 5px 0; border-radius: 8px; font-size: 11px; }
+  .d[data-heat="1"] { background: #e3ebfb; } .d[data-heat="2"] { background: #c6d6f6; } .d[data-heat="3"] { background: #9db7ee; } .d[data-heat="4"] { background: #3d63b8; color: #fff; }
+  .d.today { outline: 2px solid #1e3f86; outline-offset: -2px; font-weight: 700; }
+  .task { display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border-radius: 12px; background: var(--card); border-left: 3px solid #5c6bc0; cursor: pointer; }
+  .task input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--blue); flex: none; cursor: pointer; }
+  .task strong { display: block; font-size: 12.5px; font-weight: 600; }
+  .task small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 2px; }
+  .task .due { color: #1e3f86; font-weight: 600; }
+  .done { list-style: none; padding: 0; margin: 8px 2px 0; font-size: 10.5px; color: var(--muted); }
 
-  .heat { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-  .heat b { font: 500 11px var(--mono); color: var(--dim); text-align: center; }
-  .heat button { aspect-ratio: 1.6; border-radius: 6px; border: 0; cursor: pointer; background: color-mix(in srgb, var(--c) calc(var(--k) * 85%), rgba(255, 255, 255, 0.05)); }
-  .heat button:hover, .heat button:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
-  .heat-detail { margin: 14px 0 0; color: var(--soft); min-height: 1.5em; }
-  @media (max-width: 480px) { .trove { padding: 14px; } .week { grid-template-columns: 30px repeat(5, minmax(0, 1fr)); gap: 3px; } .class { padding: 3px; font-size: 9px; } }
+  .course { position: relative; display: grid; gap: 2px; margin-bottom: 8px; padding: 11px 12px 12px; border-radius: 12px; background: var(--card); border-left: 3px solid var(--c); }
+  .course strong { font-size: 12.5px; }
+  .course span { font-size: 11.5px; color: var(--muted); }
+  .course small { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+  .meter { display: block; height: 5px; border-radius: 3px; background: #e9edf3; margin-top: 5px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: var(--w, 0%); background: var(--c); transition: width 0.2s; }
+
+  .nav { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); padding: 5px 4px 8px; background: #f8f9fc; border-top: 1px solid var(--line); }
+  .nav [role="tab"] { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 0; border-radius: 12px; font-size: 10.5px; color: #4d535c; }
+  .nav [role="tab"] :global(svg) { width: 22px; height: 22px; }
+  .nav [aria-selected="true"] { color: var(--blue); font-weight: 600; }
+  .nav [role="tab"]:hover { background: rgba(61, 99, 184, 0.06); }
+
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 14px 16px; border-radius: 20px 20px 0 0; background: var(--card); box-shadow: 0 -10px 30px rgba(20, 30, 50, 0.2); animation: up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sheet[hidden], .dialog[hidden] { display: none; }
+  @keyframes up { from { transform: translateY(30%); opacity: 0; } }
+  .sheet-title, .dtitle { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
+  .photo { position: relative; height: 150px; border-radius: 6px; background: #ddd8cc; transform: rotate(-2.5deg); display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 18px repeat(5, 1fr); border: 1px solid #b9b2a3; filter: sepia(0.15); }
+  .photo span { grid-column: 1 / -1; font: 600 9px var(--mono); color: #5a554b; padding: 4px 6px; }
+  .photo i { border-top: 1px solid #b9b2a3; border-left: 1px solid #b9b2a3; }
+  .photo b { position: relative; z-index: 1; align-self: center; font: 600 8px var(--mono); color: #3d3a35; transform: rotate(-1.5deg); padding-left: 3px; }
+  .found { margin: 12px 0; font-size: 12px; color: var(--muted); }
+  .row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .st .ghost { padding: 8px 12px; border-radius: 99px; color: var(--blue); font-weight: 500; }
+  .st .ghost:hover { background: rgba(61, 99, 184, 0.08); }
+  .st .fill { padding: 8px 14px; border-radius: 99px; background: var(--blue); color: #fff; font-weight: 500; }
+  .st .fill:hover { filter: brightness(1.08); }
+  .dialog { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 20px; background: rgba(15, 20, 30, 0.38); }
+  .box { width: 100%; padding: 18px 16px 12px; border-radius: 22px; background: #f4f6fb; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); animation: pop 0.18s ease-out; }
+  .box p { margin: 0 0 14px; }
+  @keyframes pop { from { transform: scale(0.96); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .grid :global(.cls), .sheet, .box { animation: none; } }
 </style>
 
 <script>
   import { enableTabs } from '../../lib/tabs';
+  import { attendanceMessage, completeRecurring, importTimetable, markAttendance, startState, type Attendance } from '../../lib/demos/trove';
 
-  for (const root of document.querySelectorAll<HTMLElement>('.trove[data-demo]')) {
-    root.querySelector<HTMLElement>('.live')!.hidden = false;
-    root.querySelector<HTMLElement>('.static')!.hidden = true;
-    enableTabs(root);
+  const app = document.querySelector<HTMLElement>('.st')!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => app.querySelector<T>(s)!;
+  const title = $('.appbar h3');
+  const titles = ['Home', 'Timetable', 'Calendar', 'Courses'];
+  enableTabs(app);
+  app.addEventListener('tabchange', e => {
+    const i = (e as CustomEvent<number>).detail;
+    title.textContent = titles[i];
+    $('.scan').hidden = i !== 1; $('.settings').hidden = i !== 1; $('.search').hidden = i !== 0;
+    $('.body').scrollTop = 0;
+  });
 
-    const stage = root.querySelector('.stage')!;
-    const snap = root.querySelector<HTMLButtonElement>('.snap')!;
-    snap.addEventListener('click', () => {
-      const on = stage.classList.toggle('snapped');
-      root.querySelector<HTMLElement>('.photo')!.hidden = false;
-      if (on) setTimeout(() => { if (stage.classList.contains('snapped')) root.querySelector<HTMLElement>('.photo')!.hidden = true; }, 450);
-      snap.textContent = on ? 'Show the photo again' : 'Snap the timetable';
-    });
-
-    // Recurring task: done moves it on a week and keeps a record.
-    const due = root.querySelector<HTMLTimeElement>('[data-due]')!;
-    const history = root.querySelector('.history')!;
-    const fmt = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-    root.querySelector('.done')!.addEventListener('click', () => {
-      const current = new Date(`${due.dataset.due}T00:00:00Z`);
-      const li = document.createElement('li'); li.textContent = `Done ✓ ${fmt(current)}`; history.prepend(li);
-      const next = new Date(current.getTime() + 7 * 86400000);
-      due.dataset.due = next.toISOString().slice(0, 10);
-      due.textContent = fmt(next);
-    });
-
-    // Attendance: count down to the limit, warn one before it.
-    let used = 2;
-    const left = root.querySelector('[data-left]')!, warning = root.querySelector<HTMLElement>('.warning')!;
-    const miss = root.querySelector<HTMLButtonElement>('.miss')!, bars = root.querySelectorAll('.meter i');
-    miss.addEventListener('click', () => {
-      used = Math.min(4, used + 1);
-      bars.forEach((b, i) => b.classList.toggle('used', i < used));
-      const n = 4 - used;
-      left.textContent = n === 0 ? 'No absences left' : `${n} absence${n === 1 ? '' : 's'} left`;
-      warning.hidden = n !== 1;
-      miss.disabled = n === 0;
-    });
-
-    // Workload: say what's due on the day you point at.
-    const detail = root.querySelector('.heat-detail')!;
-    root.querySelectorAll<HTMLButtonElement>('.heat button').forEach(b => {
-      const show = () => { const n = Number(b.dataset.count); detail.textContent = `${b.dataset.label}: ${n === 0 ? 'nothing' : `${n} task${n === 1 ? '' : 's'}`} due`; };
-      b.addEventListener('mouseenter', show); b.addEventListener('focus', show);
-    });
+  // Modal helper: focus stays inside, Escape closes, focus goes back to whatever opened it.
+  function openModal(el: HTMLElement, from: HTMLElement) {
+    el.hidden = false;
+    const focusable = () => [...el.querySelectorAll<HTMLElement>('button')];
+    focusable()[focusable().length - 1].focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'Tab') {
+        const f = focusable(), i = f.indexOf(document.activeElement as HTMLElement);
+        e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    };
+    function close() { if (el.hidden) return; el.hidden = true; el.removeEventListener('keydown', key); from.focus(); }
+    el.addEventListener('keydown', key);
+    return close;
   }
+
+  // Timetable: scan → Smart Import → the week fills in.
+  const grid = $('.grid'), empty = $('.empty'), sheet = $('.sheet'), scan = $<HTMLButtonElement>('.scan');
+  let imported = false;
+  function fillWeek() {
+    if (imported) return;
+    imported = true;
+    importTimetable().forEach((c, i) => {
+      const el = document.createElement('span');
+      el.className = 'cls';
+      el.style.cssText = `grid-column:${c.day + 2}; grid-row:${c.start - 8 + 2} / span ${Math.max(1, Math.round(c.length))}; background:${c.color}; --i:${i}`;
+      el.title = `${c.code} ${c.name}`;
+      el.textContent = c.code;
+      if (c.week) { const w = document.createElement('span'); w.className = 'wk'; w.textContent = c.week; el.appendChild(w); }
+      grid.appendChild(el);
+    });
+    empty.hidden = true;
+  }
+  let closeSheet: (() => void) | null = null;
+  scan.addEventListener('click', () => { if (sheet.hidden) closeSheet = openModal(sheet, scan); });
+  $('.cancel-import').addEventListener('click', () => closeSheet?.());
+  $('.do-import').addEventListener('click', () => { closeSheet?.(); fillWeek(); });
+
+  // Calendar: tick the weekly task and it moves on a week.
+  const box = $<HTMLInputElement>('.task input'), due = $('.due'), done = $('.done');
+  let task = { title: 'Weekly revision: Networks', due: '2026-09-28', every: 7, done: [] as string[] };
+  const fmt = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  box.addEventListener('change', () => {
+    if (!box.checked) return;
+    const was = task.due;
+    task = completeRecurring(task);
+    due.dataset.due = task.due;
+    const li = document.createElement('li'); li.textContent = `Done ✓ ${fmt(was)}`; done.prepend(li);
+    // A short tick, then the task is ready for next week.
+    setTimeout(() => { box.checked = false; due.textContent = `Due ${fmt(task.due)}`; }, 180);
+  });
+
+  // Home + Courses: attendance the way the app does it.
+  let state = startState();
+  const dialog = $('.dialog');
+  let current = '';
+  let closeDialog: (() => void) | null = null;
+  const words: Record<Attendance, string> = { attended: 'Attended', missed: 'Missed', cancelled: 'Cancelled' };
+  function render(changed?: string) {
+    for (const [id, course] of Object.entries(state.courses)) {
+      const card = app.querySelector<HTMLElement>(`[data-course="${id}"]`)!;
+      card.querySelector('.att')!.textContent = `${course.missed} of ${course.allowed} absences used`;
+      card.querySelector<HTMLElement>('.meter i')!.style.setProperty('--w', `${(course.missed / course.allowed) * 100}%`);
+      const status = app.querySelector<HTMLElement>(`[data-session="${id}"] .att-status`)!;
+      const v = state.sessions[id];
+      status.textContent = v ? words[v] : ''; status.dataset.v = v ?? '';
+    }
+    if (changed) { const c = state.courses[changed]; $('.notice').textContent = attendanceMessage(c.allowed - c.missed, c.allowed); }
+  }
+  app.querySelectorAll<HTMLButtonElement>('.mark').forEach(btn => btn.addEventListener('click', () => {
+    if (!dialog.hidden) return;
+    current = btn.closest<HTMLElement>('[data-session]')!.dataset.session!;
+    closeDialog = openModal(dialog, btn);
+  }));
+  dialog.addEventListener('click', e => { if (e.target === dialog) closeDialog?.(); });
+  dialog.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach(b => b.addEventListener('click', () => {
+    state = markAttendance(state, current, b.dataset.choice as Attendance);
+    closeDialog?.();
+    render(current);
+  }));
+  render();
+
+  // For the no-JavaScript still: show the filled timetable.
+  addEventListener('demo:still', e => {
+    if ((e as CustomEvent).detail !== 'student-trove') return;
+    fillWeek();
+    app.querySelector<HTMLButtonElement>('#st-tab-timetable')!.click();
+  });
 </script>

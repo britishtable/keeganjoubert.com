@@ -20,8 +20,10 @@ test('the route line stays on screen on a phone', async ({ page }) => {
 
 test('the demos work by touch', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#student-trove').getByRole('button', { name: 'Snap the timetable' }).tap();
-  await expect(page.locator('#student-trove .week .class').first()).toBeVisible();
+  await page.locator('#student-trove .st').getByRole('tab', { name: 'Timetable' }).tap();
+  await page.locator('#student-trove .st').getByRole('button', { name: 'Scan a timetable' }).tap();
+  await page.locator('#student-trove .st').getByRole('button', { name: /Import 11 classes/ }).tap();
+  await expect(page.locator('#student-trove .grid .cls').first()).toBeVisible();
   const board = page.locator('#trekboard .board');
   await board.scrollIntoViewIfNeeded();
   const b = (await board.boundingBox())!;
