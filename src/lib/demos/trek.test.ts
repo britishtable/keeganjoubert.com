@@ -14,7 +14,7 @@ describe('trip', () => {
   test('a new place goes into the chosen day, numbered after the others', () => {
     const t = addPlace(trip(), 'd1', [18.42, -33.93], 'food');
     expect(placesByDay(t).d1.map(p => p.category)).toEqual(['sights', 'food']);
-    expect(t.places.at(-1)!.name).toBe('New stop');
+    expect(t.places.at(-1)!.name).toBe('New place');
     expect(new Set(t.places.map(p => p.id)).size).toBe(3);
   });
   test('places are grouped by day in order', () => {

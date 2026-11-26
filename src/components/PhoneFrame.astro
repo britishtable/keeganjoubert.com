@@ -28,14 +28,15 @@ const { app, href, hint, still, stillAlt, screen = '#f6f7f9', ink = '#1f2328' } 
     </div>
   </div>
   <figcaption class="under">
-    <span class="hint">{hint}</span>
+    <span class="hint" hidden>{hint}</span>
     <a href={href} target="_blank" rel="noopener">Open the real app ↗</a>
   </figcaption>
   <span class="visually-hidden">{app} demo</span>
 </figure>
 
 <style>
-  .frame { margin: 0; display: flex; flex-direction: column; align-items: center; }
+  .frame { margin: 0; display: flex; flex-direction: column; align-items: center; -webkit-tap-highlight-color: transparent; }
+  .hint[hidden] { display: none; }
   .phone { position: relative; width: 300px; height: 612px; padding: 10px; border-radius: 46px; background: #06090b; box-shadow: 0 0 0 1px #2a3640, 0 30px 70px rgba(0, 0, 0, 0.55); }
   .screen { position: relative; height: 100%; border-radius: 36px; overflow: hidden; background: var(--app-screen); color: var(--app-ink); display: flex; flex-direction: column; }
   .status { flex: none; display: flex; justify-content: space-between; align-items: center; height: 34px; padding: 0 22px; font: 600 12px var(--sans); color: var(--app-ink); }
@@ -53,7 +54,8 @@ const { app, href, hint, still, stillAlt, screen = '#f6f7f9', ink = '#1f2328' } 
     .phone { width: 100%; height: 620px; padding: 0; border-radius: 22px; box-shadow: 0 0 0 1px #2a3640; }
     .screen { border-radius: 22px; }
     .pill { display: none; }
-    .under { width: 100%; }
+    .under { width: 100%; align-items: center; }
+    .under a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; }
   }
 </style>
 
@@ -62,5 +64,6 @@ const { app, href, hint, still, stillAlt, screen = '#f6f7f9', ink = '#1f2328' } 
   for (const frame of document.querySelectorAll('.frame')) {
     frame.querySelector<HTMLElement>(':scope > .phone > .screen > .live')!.hidden = false;
     frame.querySelector<HTMLElement>(':scope > .phone > .screen > .still')!.hidden = true;
+    frame.querySelector<HTMLElement>(':scope > .under > .hint')!.hidden = false;
   }
 </script>

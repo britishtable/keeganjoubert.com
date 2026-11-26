@@ -18,7 +18,7 @@ import trip from '../../data/trek-trip.json';
 
   <section class="panel" role="tabpanel" id="tb-map" aria-labelledby="tb-tab-map">
     <div class="map" tabindex="0" role="application" aria-label="Trip map. Tap or press Enter to add a stop to the selected day.">
-      <Image src={mapImage} alt="" widths={[280, 560]} sizes="(max-width: 600px) 100vw, 280px" format="webp" quality={70} loading="lazy" />
+      <Image src={mapImage} alt="" widths={[280, 560, 840, 1120]} sizes="(max-width: 600px) 100vw, 280px" format="webp" quality={70} loading="lazy" />
       <svg class="legs" aria-hidden="true"></svg>
       <div class="pins"></div>
       <span class="attr">© OpenFreeMap · OpenStreetMap</span>
@@ -92,6 +92,14 @@ import trip from '../../data/trek-trip.json';
   .stops :global(.done) { color: #9ca3af; text-decoration: line-through; }
   .stops :global(i) { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--pc); }
   @media (prefers-reduced-motion: reduce) { .pins :global(.pin.new) { animation: none; } }
+  /* Comfortable tap targets on phones. */
+  @media (max-width: 600px) {
+    .appbar { height: 52px; }
+    .seg button { min-height: 40px; min-width: 40px; }
+    .days span { min-height: 40px; display: flex; align-items: center; }
+    .today select { min-height: 40px; }
+    .attr { bottom: 64px; }
+  }
 </style>
 
 <script>
@@ -105,7 +113,6 @@ import trip from '../../data/trek-trip.json';
   const SIZE: [number, number] = [mapInfo.width, mapInfo.height];
   let trip = tripData as Trip;
   let lastAdded = '';
-  const NEW_CATEGORIES: Category[] = ['food', 'sights', 'outdoors', 'shopping', 'entertainment'];
 
   // The image is drawn with object-fit: cover, so map pixels are scaled and centred inside the panel.
   function fit() {
@@ -153,8 +160,8 @@ import trip from '../../data/trek-trip.json';
     ul.innerHTML = '';
     for (const p of placesByDay(trip)[day.id]) {
       const li = document.createElement('li');
-      li.innerHTML = `<label style="--pc:${color(p.category)}"><input type="checkbox" aria-label="Visited ${p.name}" ${p.visited ? 'checked' : ''} /><i></i><span class="${p.visited ? 'done' : ''}">${p.name}</span></label>`;
-      li.querySelector('input')!.addEventListener('change', () => { trip = toggleVisited(trip, p.id); renderToday(); root.querySelector<HTMLInputElement>(`input[aria-label="Visited ${p.name}"]`)?.focus(); });
+      li.innerHTML = `<label style="--pc:${color(p.category)}"><input type="checkbox" data-id="${p.id}" aria-label="Visited ${p.name}" ${p.visited ? 'checked' : ''} /><i></i><span class="${p.visited ? 'done' : ''}">${p.name}</span></label>`;
+      li.querySelector('input')!.addEventListener('change', () => { trip = toggleVisited(trip, p.id); renderToday(); root.querySelector<HTMLInputElement>(`input[data-id="${p.id}"]`)?.focus(); });
       ul.appendChild(li);
     }
   }
@@ -162,7 +169,8 @@ import trip from '../../data/trek-trip.json';
 
   function add(at: LonLat) {
     const dayId = root.querySelector<HTMLInputElement>('input[name="tb-day"]:checked')!.value;
-    trip = addPlace(trip, dayId, at, NEW_CATEGORIES[trip.places.length % NEW_CATEGORIES.length]);
+    // Like TrekBoard: a tapped-in place is a "New place" in the Other category until you edit it.
+    trip = addPlace(trip, dayId, at, 'other');
     lastAdded = trip.places[trip.places.length - 1].id;
     renderMap();
   }

@@ -57,3 +57,32 @@ test.describe('on a phone', () => {
     expect(out).toEqual([]);
   });
 });
+
+test.describe('demo controls on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test('every control is at least 40 × 40 px', async ({ page }) => {
+    await page.goto('/');
+    const small: string[] = [];
+    for (const id of ['student-trove', 'kaapspoor', 'trekboard']) {
+      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+      small.push(...await page.locator(`#${id} .frame`).evaluate(f => [...f.querySelectorAll('button, select, a, label:has(input), [role="slider"]')]
+        .filter(el => (el as HTMLElement).offsetParent !== null)
+        .map(el => ({ el, r: el.getBoundingClientRect() }))
+        .filter(({ r }) => r.width > 0 && (r.width < 40 || r.height < 40))
+        .map(({ el, r }) => `${el.tagName}.${(el as HTMLElement).className || (el as HTMLElement).textContent?.trim().slice(0, 20)} ${Math.round(r.width)}×${Math.round(r.height)}`)));
+    }
+    expect(small).toEqual([]);
+  });
+  test('tapping never flashes the browser\'s blue tap highlight', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#trekboard .phone')).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)');
+  });
+});
+
+test.describe('without JavaScript, the hint doesn\'t invite a tap', () => {
+  test.use({ javaScriptEnabled: false });
+  test('hints are hidden', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#trekboard .under .hint')).toBeHidden();
+  });
+});

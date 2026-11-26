@@ -76,3 +76,31 @@ test('quick double taps don\'t break anything', async ({ page }) => {
   await app(page).getByRole('dialog', { name: 'Smart Import' }).getByRole('button', { name: /Import/ }).dblclick();
   await expect(app(page).locator('.grid .cls')).toHaveCount(11);
 });
+
+test('Smart Import says how many days it really found', async ({ page }) => {
+  await nav(page, 'Timetable').click();
+  await app(page).getByRole('button', { name: 'Scan a timetable' }).click();
+  await expect(app(page).getByRole('dialog', { name: 'Smart Import' })).toContainText('11 classes across 5 days');
+});
+
+test('a 1.5-hour class is drawn 1.5 hours tall', async ({ page }) => {
+  await nav(page, 'Timetable').click();
+  await app(page).getByRole('button', { name: 'Scan a timetable' }).click();
+  await app(page).getByRole('button', { name: /Import 11 classes/ }).click();
+  const h = async (code: string) => (await app(page).locator('.grid .cls', { hasText: code }).first().boundingBox())!.height;
+  expect((await h('FTX2020F')) / (await h('CSC3003S'))).toBeCloseTo(1.5, 1);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test('after marking a miss, the warning is scrolled into view', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#student-trove').scrollIntoViewIfNeeded();
+    await app(page).locator('[data-session="networks"]').getByRole('button', { name: 'Mark Attendance' }).click();
+    await app(page).getByRole('dialog', { name: 'Mark Attendance' }).getByRole('button', { name: 'Missed' }).click();
+    await page.waitForTimeout(400);
+    const [n, b] = await app(page).evaluate(r => [r.querySelector('.notice')!.getBoundingClientRect(), r.querySelector('.body')!.getBoundingClientRect()].map(x => [x.top, x.bottom]));
+    expect(n[1]).toBeLessThanOrEqual(b[1] + 1);
+    expect(n[0]).toBeGreaterThanOrEqual(b[0] - 1);
+  });
+});

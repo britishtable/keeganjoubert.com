@@ -17,6 +17,9 @@ const icon = {
   search: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>',
 };
 const svg = (name: keyof typeof icon) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon[name]}</svg>`;
+import { importTimetable } from '../../lib/demos/trove';
+const found = importTimetable();
+const foundDays = new Set(found.map(c => c.day)).size;
 const tiles = [['Timer', '#fde7d4'], ['Add Task', '#dbeafe'], ['Add Class', '#d6f5ec'], ['Week', '#efe2fb'], ['Grades', '#dff3e2'], ['Planner', '#e2e8f8'], ['Insights', '#fdf1d2'], ['Import', '#d9f1f7']];
 ---
 <div class="st" role="group" aria-label="Student Trove demo">
@@ -51,8 +54,8 @@ const tiles = [['Timer', '#fde7d4'], ['Add Task', '#dbeafe'], ['Add Class', '#d6
       <div class="grid">
         <span class="corner"></span>
         {days.map((d, i) => <span class:list={['day-head', { today: i === 0 }]}>{d}</span>)}
-        {hours.map((h, r) => <span class="hour" style={`grid-row:${r + 2}`}>{label(h)}</span>)}
-        {hours.map((_, r) => days.map((__, c) => <i class="cell" style={`grid-row:${r + 2}; grid-column:${c + 2}`}></i>))}
+        {hours.map((h, r) => <span class="hour" style={`grid-row:${r * 2 + 2} / span 2`}>{label(h)}</span>)}
+        {hours.map((_, r) => days.map((__, c) => <i class="cell" style={`grid-row:${r * 2 + 2} / span 2; grid-column:${c + 2}`}></i>))}
       </div>
       <p class="empty">No classes yet. Tap <span class="ic inline" set:html={svg('scan')} /> to import your timetable.</p>
       <span class="fab" aria-hidden="true">+</span>
@@ -93,8 +96,8 @@ const tiles = [['Timer', '#fde7d4'], ['Add Task', '#dbeafe'], ['Add Class', '#d6
     <div class="photo" aria-hidden="true"><span>TIMETABLE — SEM 2</span>{Array.from({ length: 25 }, (_, k) => <i style={`grid-column:${(k % 5) + 1}; grid-row:${Math.floor(k / 5) + 2}`} />)}
       {[['CSC3003S', 1, 1], ['FTX2020F', 2, 2], ['BUS2010S A', 1, 3], ['BUS2010S A', 3, 3], ['CSC3002F', 1, 4], ['BUS3038S', 2, 4], ['CSC3002F', 4, 4], ['BUS3039F', 3, 5]].map(([n, c, r]) => <b style={`grid-column:${c}; grid-row:${Number(r) + 1}`}>{n}</b>)}
     </div>
-    <p class="found">Found 11 classes across 7 days, including Week A / Week B.</p>
-    <div class="row"><button class="ghost cancel-import">Cancel</button><button class="fill do-import">Import 11 classes</button></div>
+    <p class="found">Found {found.length} classes across {foundDays} days, including Week A / Week B.</p>
+    <div class="row"><button class="ghost cancel-import">Cancel</button><button class="fill do-import">Import {found.length} classes</button></div>
   </div>
 
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="st-att-title" hidden>
@@ -145,7 +148,7 @@ const tiles = [['Timer', '#fde7d4'], ['Add Task', '#dbeafe'], ['Add Class', '#d6
   .st .mark:hover { background: #e3e6eb; }
   .notice:not(:empty) { margin: 10px 2px 0; padding: 9px 11px; border-radius: 10px; background: #fff4e0; color: #7a4b00; font-size: 11.5px; }
 
-  .grid { position: relative; display: grid; grid-template-columns: 30px repeat(7, minmax(0, 1fr)); grid-template-rows: 26px repeat(8, 44px); }
+  .grid { position: relative; display: grid; grid-template-columns: 30px repeat(7, minmax(0, 1fr)); grid-template-rows: 26px repeat(16, 22px); }
   .day-head { align-self: center; text-align: center; font-size: 9px; color: var(--muted); padding: 4px 0; border-radius: 6px; }
   .day-head.today { background: var(--blue-soft); color: #1e3f86; font-weight: 600; }
   .hour { grid-column: 1; font-size: 8px; color: var(--muted); padding-top: 2px; }
@@ -202,6 +205,11 @@ const tiles = [['Timer', '#fde7d4'], ['Add Task', '#dbeafe'], ['Add Class', '#d6
   .box p { margin: 0 0 14px; }
   @keyframes pop { from { transform: scale(0.96); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .grid :global(.cls), .sheet, .box { animation: none; } }
+  /* Comfortable tap targets on phones. */
+  @media (max-width: 600px) {
+    .ic.scan { width: 40px; height: 40px; }
+    .st .mark, .st .ghost, .st .fill { min-height: 40px; }
+  }
 </style>
 
 <script>
@@ -246,7 +254,8 @@ const tiles = [['Timer', '#fde7d4'], ['Add Task', '#dbeafe'], ['Add Class', '#d6
     importTimetable().forEach((c, i) => {
       const el = document.createElement('span');
       el.className = 'cls';
-      el.style.cssText = `grid-column:${c.day + 2}; grid-row:${c.start - 8 + 2} / span ${Math.max(1, Math.round(c.length))}; background:${c.color}; --i:${i}`;
+      // Half-hour rows, so 1.5-hour classes are drawn 1.5 hours tall.
+      el.style.cssText = `grid-column:${c.day + 2}; grid-row:${(c.start - 8) * 2 + 2} / span ${Math.max(1, Math.round(c.length * 2))}; background:${c.color}; --i:${i}`;
       el.title = `${c.code} ${c.name}`;
       el.textContent = c.code;
       if (c.week) { const w = document.createElement('span'); w.className = 'wk'; w.textContent = c.week; el.appendChild(w); }
@@ -288,7 +297,11 @@ const tiles = [['Timer', '#fde7d4'], ['Add Task', '#dbeafe'], ['Add Class', '#d6
       const v = state.sessions[id];
       status.textContent = v ? words[v] : ''; status.dataset.v = v ?? '';
     }
-    if (changed) { const c = state.courses[changed]; $('.notice').textContent = attendanceMessage(c.allowed - c.missed, c.allowed); }
+    if (changed) {
+      const c = state.courses[changed], notice = $('.notice');
+      notice.textContent = attendanceMessage(c.allowed - c.missed, c.allowed);
+      notice.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
   }
   app.querySelectorAll<HTMLButtonElement>('.mark').forEach(btn => btn.addEventListener('click', () => {
     if (!dialog.hidden) return;

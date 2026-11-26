@@ -23,7 +23,7 @@ export const CATEGORIES: Record<Category, { label: string; color: string }> = {
 let counter = 0;
 export function addPlace(trip: Trip, dayId: string, at: LonLat, category: Category): Trip {
   const id = `new-${Date.now().toString(36)}-${(counter++).toString(36)}`;
-  return { ...trip, places: [...trip.places, { id, name: 'New stop', category, dayId, at }] };
+  return { ...trip, places: [...trip.places, { id, name: 'New place', category, dayId, at }] };
 }
 
 export function placesByDay(trip: Trip): Record<string, Place[]> {

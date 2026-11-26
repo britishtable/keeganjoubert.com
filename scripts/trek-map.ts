@@ -5,10 +5,11 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import trip from '../src/data/trek-trip.json' with { type: 'json' };
 
-const W = 280, H = 512, ROOT = join(import.meta.dirname, '..');
+// Rendered larger than any screen shows, with the stops kept to the middle, so cropping never hides one.
+const W = 360, H = 600, ROOT = join(import.meta.dirname, '..');
 const lons = trip.places.map(p => p.at[0]), lats = trip.places.map(p => p.at[1]);
 const browser = await chromium.launch({ channel: 'msedge' });
-const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 4 });
 await page.setContent(`<!doctype html><html><head>
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -16,7 +17,7 @@ await page.setContent(`<!doctype html><html><head>
 const bounds = await page.evaluate(async ([w, s, e, n]) => {
   const map = new (window as any).maplibregl.Map({ container: 'm', style: 'https://tiles.openfreemap.org/styles/liberty', attributionControl: false, interactive: false, fadeDuration: 0 });
   await new Promise(r => map.once('load', r));
-  map.fitBounds([[w, s], [e, n]], { padding: { top: 70, bottom: 90, left: 34, right: 34 }, duration: 0 });
+  map.fitBounds([[w, s], [e, n]], { padding: { top: 80, bottom: 130, left: 72, right: 72 }, duration: 0 });
   await new Promise(r => map.once('idle', r));
   const b = map.getBounds();
   return { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() };
