@@ -16,7 +16,8 @@
     "hikes": "tsx scripts/hike-stats.ts",
     "platteklip": "tsx scripts/platteklip.ts",
     "lighthouse": "npm run build && lhci autorun",
-    "prelaunch": "npm run build && node scripts/prelaunch.mjs"
+    "prelaunch": "npm run build && node scripts/prelaunch.mjs",
+    "deploy": "npm run prelaunch && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
@@ -36,6 +37,7 @@
     "geotiff": "^2.1.3",
     "tsx": "^4.19.2",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "wrangler": "^4.168.0"
   }
 }
