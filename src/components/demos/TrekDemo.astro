@@ -1,0 +1,103 @@
+---
+// TrekBoard: drop pins on a map, then see the same trip as a plan, a record, and a look back.
+---
+<div class="trek" data-demo role="group" aria-label="TrekBoard demo">
+  <p class="static">In TrekBoard you drop pins on a map and group them by day to plan a trip, add notes and times to each stop as you go, and look back on it afterwards. It works offline, with no account.</p>
+  <div class="live" hidden>
+    <div class="tabs" role="tablist" aria-label="Trip stage">
+      <button role="tab" aria-selected="true">Plan</button>
+      <button role="tab" aria-selected="false" tabindex="-1">Record</button>
+      <button role="tab" aria-selected="false" tabindex="-1">Look back</button>
+    </div>
+    <div class="board" tabindex="0" role="application" aria-label="Map. Click, or press Enter, to drop a pin.">
+      <svg aria-hidden="true">
+        <path class="coast" d="M0 210 C70 190 110 230 170 200 C230 170 250 120 320 130 C390 140 420 90 520 100 L900 90 L900 400 L0 400 Z" />
+        <path class="legs" d="" />
+        <path class="travelled" d="" />
+      </svg>
+      <p class="recorded" hidden>Add notes and times to each stop as you go.</p>
+    </div>
+    <ul class="days" aria-live="polite"><li class="empty">Drop a pin to start a day</li></ul>
+    <p class="summary" hidden aria-live="polite"></p>
+  </div>
+</div>
+
+<style>
+  .trek { --c: var(--trek); border-radius: 20px; background: var(--ink-2); border: 1px solid var(--line); padding: 20px; min-height: 420px; }
+  .static { color: var(--soft); margin: 0; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  [role="tab"] { padding: 6px 12px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, 0.06); color: var(--dim); font: 500 13px var(--sans); cursor: pointer; }
+  [role="tab"][aria-selected="true"] { background: color-mix(in srgb, var(--c) 24%, var(--ink-2)); color: var(--text); }
+  .board { position: relative; height: 280px; border-radius: 14px; overflow: hidden; background: #152029; cursor: copy; }
+  .board:focus-visible { outline: 2px solid var(--trek); outline-offset: 3px; }
+  .board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .coast { fill: #1c2c37; stroke: #2c4150; }
+  .legs { fill: none; stroke: var(--trek); stroke-width: 2.5; stroke-dasharray: 6 6; }
+  .travelled { fill: none; stroke: var(--trek); stroke-width: 3.5; stroke-linecap: round; opacity: 0; transition: opacity 0.2s; }
+  .recording .travelled { opacity: 1; }
+  .recording .legs { opacity: 0.3; }
+  /* Pins, day chips and the summary are made by the script, so their styles can't be scoped. */
+  .board :global(.pin) { position: absolute; width: 26px; height: 26px; margin: -31px 0 0 -13px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--trek); display: grid; place-items: center; font: 600 11px var(--mono); color: #fff; animation: drop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+  .board :global(.pin span) { transform: rotate(45deg); }
+  @keyframes drop { from { transform: rotate(-45deg) translate(8px, -12px); opacity: 0; } }
+  .recorded { position: absolute; left: 12px; bottom: 10px; margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(13, 18, 21, 0.85); font-size: 13px; color: var(--soft); }
+  .days { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 14px 0 0; }
+  .days :global(li) { padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); font: 500 12px var(--mono); color: var(--soft); }
+  .summary { margin: 14px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+</style>
+
+<script>
+  import { enableTabs } from '../../lib/tabs';
+
+  const PER_DAY = 2;
+  for (const root of document.querySelectorAll<HTMLElement>('.trek[data-demo]')) {
+    root.querySelector<HTMLElement>('.live')!.hidden = false;
+    root.querySelector<HTMLElement>('.static')!.hidden = true;
+    const board = root.querySelector<HTMLElement>('.board')!;
+    const legs = root.querySelector('.legs')!, travelled = root.querySelector('.travelled')!;
+    const days = root.querySelector('.days')!, summary = root.querySelector<HTMLElement>('.summary')!;
+    const recorded = root.querySelector<HTMLElement>('.recorded')!;
+    const pins: [number, number][] = [];
+    let stage = 0;
+
+    const line = (pts: [number, number][]) => (pts.length > 1 ? `M${pts.map(p => p.join(',')).join('L')}` : '');
+    function render() {
+      legs.setAttribute('d', line(pins));
+      travelled.setAttribute('d', line(pins));
+      const n = Math.ceil(pins.length / PER_DAY);
+      days.innerHTML = pins.length
+        ? Array.from({ length: n }, (_, d) => `<li>Day ${d + 1} · stops ${pins.slice(d * PER_DAY, d * PER_DAY + PER_DAY).map((_, k) => d * PER_DAY + k + 1).join(', ')}</li>`).join('')
+        : '<li class="empty">Drop a pin to start a day</li>';
+      // About 1.6 km per 100 px of map, enough to give the look-back a feel of distance.
+      const km = pins.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pins[i - 1][0], p[1] - pins[i - 1][1]) * 0.016 : 0), 0);
+      summary.textContent = `${n} day${n === 1 ? '' : 's'} · ${pins.length} stop${pins.length === 1 ? '' : 's'} · ${km.toFixed(1)} km`;
+    }
+    function drop(x: number, y: number) {
+      if (pins.length >= 8) { pins.length = 0; board.querySelectorAll('.pin').forEach(p => p.remove()); }
+      pins.push([Math.round(x), Math.round(y)]);
+      const pin = document.createElement('div');
+      pin.className = 'pin'; pin.style.left = `${x}px`; pin.style.top = `${y}px`;
+      pin.innerHTML = `<span>${pins.length}</span>`;
+      board.appendChild(pin);
+      render();
+    }
+    board.addEventListener('click', e => { const r = board.getBoundingClientRect(); drop(e.clientX - r.left, e.clientY - r.top); });
+    board.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      // From the keyboard, pins step across the map.
+      const r = board.getBoundingClientRect(), k = pins.length;
+      drop(r.width * (0.15 + (k % 5) * 0.17), r.height * (0.3 + (k % 2) * 0.3));
+    });
+
+    enableTabs(root);
+    root.addEventListener('tabchange', e => {
+      stage = (e as CustomEvent<number>).detail;
+      board.classList.toggle('recording', stage === 1);
+      recorded.hidden = stage !== 1;
+      summary.hidden = stage !== 2;
+      days.toggleAttribute('hidden', stage === 2);
+    });
+    render();
+  }
+</script>

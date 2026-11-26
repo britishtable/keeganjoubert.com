@@ -1,0 +1,90 @@
+---
+// KaapSpoor: scrub along the real Platteklip Gorge climb (Keegan's KaapSpoor line + Copernicus elevation).
+import profile from '../../data/platteklip.json';
+
+const W = 600, H = 230, PAD = 10, LO = 300, HI = 1120;
+const km = profile[profile.length - 1].km;
+const x = (d: number) => PAD + (d / km) * (W - 2 * PAD);
+const y = (m: number) => H - 8 - ((m - LO) / (HI - LO)) * (H - 20);
+const pts = profile.map(p => `${x(p.km).toFixed(1)},${y(p.m).toFixed(1)}`);
+const curve = `M${pts.join('L')}`;
+const area = `${curve}L${x(km).toFixed(1)},${H}L${PAD},${H}Z`;
+const trace = `M${profile.map(p => `${(14 + p.x * 102).toFixed(1)},${(14 + p.y * 102).toFixed(1)}`).join('L')}`;
+const start = profile[0].m, top = Math.max(...profile.map(p => p.m));
+---
+<div class="spoor" data-demo role="group" aria-label="KaapSpoor demo: Platteklip Gorge elevation profile">
+  <p class="static">Platteklip Gorge: {km.toFixed(1)} km from {start} m to {top.toLocaleString('en')} m. In KaapSpoor you can run along a route's profile to see the distance, height and climb at any point.</p>
+  <div class="live" hidden>
+    <span class="mono">Platteklip Gorge · real climb</span>
+    <svg class="profile" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="slider" tabindex="0"
+      aria-label="Position along the climb" aria-valuemin="0" aria-valuemax={km.toFixed(2)} aria-valuenow="0" aria-valuetext="Start">
+      <path class="area" d={area} />
+      <path class="curve" d={curve} />
+      <line class="cursor" y1="0" y2={H} />
+      <circle class="ball" r="6" />
+    </svg>
+    <div class="readout">
+      <div><span class="mono">Distance</span><b data-readout="distance">0.0 km</b></div>
+      <div><span class="mono">Elevation</span><b data-readout="elevation">{start} m</b></div>
+      <div><span class="mono">Climbed</span><b data-readout="climbed">0 m</b></div>
+    </div>
+    <svg class="mini" viewBox="0 0 130 130" aria-hidden="true"><path d={trace} /><circle r="5" /></svg>
+  </div>
+</div>
+
+<script define:vars={{ profile, W, H, PAD, LO, HI }}>
+  // Plain script with the profile passed in: the data is small and needed as soon as you touch the chart.
+  const km = profile[profile.length - 1].km;
+  const x = d => PAD + (d / km) * (W - 2 * PAD);
+  const y = m => H - 8 - ((m - LO) / (HI - LO)) * (H - 20);
+  const climbedTo = []; let c = 0;
+  profile.forEach((p, i) => { if (i) c += Math.max(0, p.m - profile[i - 1].m); climbedTo.push(c); });
+
+  for (const root of document.querySelectorAll('.spoor[data-demo]')) {
+    root.querySelector('.live').hidden = false;
+    root.querySelector('.static').hidden = true;
+    const svg = root.querySelector('.profile'), cursor = svg.querySelector('.cursor'), ball = svg.querySelector('.ball');
+    const dot = root.querySelector('.mini circle');
+    const out = k => root.querySelector(`[data-readout="${k}"]`);
+    let at = 0;
+    const show = i => {
+      at = Math.max(0, Math.min(profile.length - 1, Math.round(i)));
+      const p = profile[at];
+      cursor.setAttribute('x1', x(p.km)); cursor.setAttribute('x2', x(p.km));
+      ball.setAttribute('cx', x(p.km)); ball.setAttribute('cy', y(p.m));
+      dot.setAttribute('cx', 14 + p.x * 102); dot.setAttribute('cy', 14 + p.y * 102);
+      out('distance').textContent = `${p.km.toFixed(1)} km`;
+      out('elevation').textContent = `${p.m.toLocaleString('en')} m`;
+      out('climbed').textContent = `${Math.round(climbedTo[at]).toLocaleString('en')} m`;
+      svg.setAttribute('aria-valuenow', p.km.toFixed(2));
+      svg.setAttribute('aria-valuetext', `${p.km.toFixed(1)} km, ${p.m} metres`);
+    };
+    const fromPointer = e => { const r = svg.getBoundingClientRect(); show(((e.clientX - r.left) / r.width) * (profile.length - 1)); };
+    svg.addEventListener('pointermove', fromPointer);
+    svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); fromPointer(e); });
+    svg.addEventListener('keydown', e => {
+      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
+      if (step !== undefined) { e.preventDefault(); show(at + step); }
+      else if (e.key === 'Home') { e.preventDefault(); show(0); }
+      else if (e.key === 'End') { e.preventDefault(); show(profile.length - 1); }
+    });
+    show(0);
+  }
+</script>
+
+<style>
+  .spoor { position: relative; border-radius: 20px; background: var(--ink-2); border: 1px solid var(--line); padding: 20px; min-height: 380px; }
+  .static { color: var(--soft); margin: 0; }
+  .profile { width: 100%; height: 230px; margin-top: 10px; cursor: crosshair; touch-action: pan-y; }
+  .profile:focus-visible { outline: 2px solid var(--spoor); outline-offset: 4px; }
+  .area { fill: color-mix(in srgb, var(--spoor) 18%, transparent); }
+  .curve { fill: none; stroke: var(--spoor); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+  .cursor { stroke: #fff; stroke-opacity: 0.35; vector-effect: non-scaling-stroke; }
+  .ball { fill: var(--spoor); stroke: var(--ink); stroke-width: 2; }
+  .readout { display: flex; gap: 28px; margin-top: 10px; }
+  .readout b { display: block; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  .mini { position: absolute; right: 20px; bottom: 20px; width: 130px; height: 130px; border-radius: 14px; background: #10171b; border: 1px solid var(--line); }
+  .mini path { fill: none; stroke: var(--spoor); stroke-width: 2; stroke-dasharray: 3 4; }
+  .mini circle { fill: var(--spoor); }
+  @media (max-width: 860px) { .mini { display: none; } .readout { gap: 18px; } .readout b { font-size: 21px; } }
+</style>

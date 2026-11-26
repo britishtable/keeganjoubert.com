@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#c4552b"/>
+  <!-- Table Mountain-style flat-topped massif with a peak on the left -->
+  <path d="M64 392 L150 230 L196 286 L232 214 L360 214 L448 392 Z" fill="#ffffff"/>
+  <!-- trail zig-zagging up the face -->
+  <g fill="#c4552b">
+    <circle cx="268" cy="372" r="11"/>
+    <circle cx="300" cy="350" r="10"/>
+    <circle cx="276" cy="322" r="10"/>
+    <circle cx="246" cy="300" r="10"/>
+    <circle cx="272" cy="274" r="10"/>
+    <circle cx="300" cy="252" r="10"/>
+    <circle cx="300" cy="226" r="13"/>
+  </g>
+</svg>

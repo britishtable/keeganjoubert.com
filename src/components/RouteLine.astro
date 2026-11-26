@@ -1,0 +1,66 @@
+---
+// One route line over the whole home page: from the "Projects" marker, through every waypoint, to the mountains.
+---
+<svg id="route" aria-hidden="true">
+  <defs><linearGradient id="route-colour" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1"></linearGradient></defs>
+  <path stroke="url(#route-colour)" />
+</svg>
+
+<style>
+  #route { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+  #route path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 860px) { #route path { stroke-width: 2.5; } }
+</style>
+
+<script>
+  import { gradientStops, lengthAtY, routePath, type Point } from '../lib/route';
+
+  const svg = document.querySelector<SVGSVGElement>('#route')!;
+  const path = svg.querySelector('path')!;
+  const gradient = svg.querySelector('linearGradient')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const SECTIONS: [string, string][] = [['#top', 'var(--trail)'], ['#student-trove', 'var(--trove)'], ['#kaapspoor', 'var(--spoor)'], ['#trekboard', 'var(--trek)'], ['#mountains', 'var(--trail)']];
+  let samples: [number, number][] = [], total = 0, junctionLength = Infinity, arrived = false;
+
+  const pageY = (r: DOMRect) => r.top + scrollY;
+  function centre(el: Element): Point {
+    const r = el.getBoundingClientRect();
+    // Waypoint dots are drawn 5 px in from the left and 12 px down (see Project.astro).
+    return el.hasAttribute('data-waypoint') ? [r.left + 5, pageY(r) + 12] : [r.left + r.width / 2, pageY(r) + r.height / 2];
+  }
+
+  function build() {
+    // Collapse first: the line's own height would otherwise keep the page from ever getting shorter.
+    svg.setAttribute('height', '0');
+    const height = document.documentElement.scrollHeight, width = document.documentElement.clientWidth;
+    svg.setAttribute('height', String(height));
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    const points = [...document.querySelectorAll('[data-trailhead] .pin, section.project [data-waypoint], [data-junction]')].map(centre);
+    path.setAttribute('d', routePath(points, [6, width - 6]));
+    total = path.getTotalLength();
+    samples = Array.from({ length: 401 }, (_, k) => { const len = (total * k) / 400; return [len, path.getPointAtLength(len).y] as [number, number]; });
+    const junction = points[points.length - 1][1];
+    junctionLength = lengthAtY(samples, junction - 1);
+    gradient.setAttribute('y2', String(height));
+    gradient.innerHTML = gradientStops(SECTIONS.map(([sel, color]) => ({ color, top: sel === '#top' ? 0 : pageY(document.querySelector(sel)!.getBoundingClientRect()) + 200 })), height)
+      .map(s => `<stop offset="${s.offset.toFixed(4)}" style="stop-color:${s.color}"/>`).join('');
+    path.style.strokeDasharray = String(total);
+    draw();
+  }
+
+  // The tip sits 60% down the screen: wherever you're reading, the route has just reached it.
+  function draw() {
+    const len = reduce.matches ? total : lengthAtY(samples, scrollY + innerHeight * 0.6);
+    path.style.strokeDashoffset = String(total - len);
+    const now = len >= junctionLength;
+    if (now !== arrived) { arrived = now; dispatchEvent(new Event(now ? 'route:arrived' : 'route:left')); }
+  }
+
+  let queued = false;
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } }, { passive: true });
+  let timer: number | undefined;
+  new ResizeObserver(() => { clearTimeout(timer); timer = window.setTimeout(build, 100); }).observe(document.body);
+  reduce.addEventListener('change', draw);
+  document.fonts.ready.then(build);
+  build();
+</script>

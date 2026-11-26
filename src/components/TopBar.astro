@@ -1,0 +1,19 @@
+---
+import { SHOW_HIKES } from '../data/site';
+---
+<header class="top">
+  <a class="name" href="/">Keegan Joubert</a>
+  <nav aria-label="Main">
+    <a href="/#student-trove">Work</a>
+    <a href={SHOW_HIKES ? '/mountains' : '/#mountains'}>Mountains</a>
+    <a href="/about">About</a>
+  </nav>
+</header>
+
+<style>
+  /* Not sticky: the side trail map does the navigating on the home page. */
+  .top { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 26px var(--gutter); }
+  .name { font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
+  nav a { margin-left: 26px; text-decoration: none; color: var(--dim); font-size: 14px; }
+  nav a:hover { color: var(--text); }
+</style>

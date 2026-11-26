@@ -1,0 +1,59 @@
+---
+// A small map of the page down the right-hand side: where you are on the route, top to bottom.
+const stops = [
+  { id: 'top', label: 'Top', color: 'var(--trail)' },
+  { id: 'student-trove', label: 'Student Trove', color: 'var(--trove)' },
+  { id: 'kaapspoor', label: 'KaapSpoor', color: 'var(--spoor)' },
+  { id: 'trekboard', label: 'TrekBoard', color: 'var(--trek)' },
+  { id: 'mountains', label: 'Mountains', color: 'var(--trail)' },
+];
+// A gently wandering line from top to bottom, one point per stop.
+const pts = [[28, 10], [14, 75], [34, 140], [16, 205], [30, 270]];
+const d = `M${pts.map(p => p.join(',')).join(' L')}`;
+---
+<nav class="trail" aria-label="Sections">
+  <svg viewBox="0 0 46 280" aria-hidden="true"><path class="rail" d={d} /><path class="done" d={d} /></svg>
+  {stops.map((s, i) => (
+    <a href={`#${s.id}`} aria-label={s.label} style={`left:${pts[i][0]}px; top:${pts[i][1]}px; --c:${s.color}`}>
+      <span class="tip">{s.label}</span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .trail { position: fixed; right: 22px; top: 50%; z-index: 6; width: 46px; height: 280px; transform: translateY(-50%); opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; }
+  /* Hidden means hidden: no invisible keyboard stops while it's out of view. */
+  .trail.on { opacity: 1; visibility: visible; }
+  svg { width: 100%; height: 100%; overflow: visible; }
+  .rail { fill: none; stroke: #33434e; stroke-width: 2; }
+  .done { fill: none; stroke: var(--trail); stroke-width: 2; }
+  a { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; display: grid; place-items: center; }
+  a::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); border: 2.5px solid var(--c); transition: transform 0.15s; }
+  a:hover::before, a[aria-current="true"]::before { transform: scale(1.35); }
+  a[aria-current="true"]::before { background: var(--c); }
+  .tip { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); font: 500 11px var(--mono); color: var(--dim); white-space: nowrap; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+  a:hover .tip, a:focus-visible .tip, a[aria-current="true"] .tip { opacity: 1; }
+  @media (max-width: 860px) { .trail { display: none; } }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('nav.trail')!;
+  const done = nav.querySelector<SVGPathElement>('.done')!;
+  const links = [...nav.querySelectorAll('a')];
+  const sections = links.map(a => document.getElementById(a.hash.slice(1))!);
+  const length = done.getTotalLength();
+  done.style.strokeDasharray = String(length);
+
+  function update() {
+    nav.classList.toggle('on', scrollY > innerHeight * 0.6);
+    let here = 0;
+    sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.5) here = i; });
+    links.forEach((a, i) => a.setAttribute('aria-current', String(i === here)));
+    const max = document.documentElement.scrollHeight - innerHeight;
+    done.style.strokeDashoffset = String(length * (1 - Math.min(1, scrollY / Math.max(1, max))));
+  }
+  let queued = false;
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } }, { passive: true });
+  addEventListener('resize', update);
+  update();
+</script>

@@ -1,0 +1,36 @@
+---
+import type { Project } from '../data/projects';
+interface Props { project: Project; side: 'left' | 'right' }
+const { project: p, side } = Astro.props;
+---
+<section class:list={['project', side]} id={p.slug} style={`--c: ${p.color}`}>
+  <div class="story">
+    <h2><img src={p.icon} alt="" width="52" height="52" style={`view-transition-name: icon-${p.slug}`} /><span style={`view-transition-name: title-${p.slug}`}>{p.name}</span></h2>
+    <div class="step" data-step="problem" data-waypoint><span class="mono label">Problem</span><p>{p.problem}</p></div>
+    <div class="step" data-step="approach" data-waypoint><span class="mono label">Approach</span><p>{p.approach}</p></div>
+    <div class="step end" data-step="result" data-waypoint><span class="mono label">{p.resultLabel}</span><div class="result">{p.result}</div></div>
+    <a class="case" href={`/work/${p.slug}`}>Case study →</a>
+  </div>
+  <div class="demo"><slot name="demo" /></div>
+</section>
+
+<style>
+  .project { position: relative; z-index: 2; min-height: 100vh; padding: 14vh 160px 12vh var(--gutter); display: grid; grid-template-columns: minmax(260px, 1fr) minmax(360px, 1.35fr); gap: 6vw; align-items: center; }
+  .project.right { grid-template-columns: minmax(360px, 1.35fr) minmax(260px, 1fr); }
+  .project.right .story { order: 2; }
+  h2 { display: flex; align-items: center; gap: 14px; font-size: 44px; margin-bottom: 28px; }
+  h2 img { width: 52px; height: 52px; border-radius: 13px; }
+  .step { position: relative; padding-left: 26px; margin-bottom: 26px; }
+  .step::before { content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 10px; border-radius: 50%; border: 2.5px solid var(--c); background: var(--ink); }
+  .step.end::before { border-radius: 2px; background: var(--c); transform: rotate(45deg); }
+  .step p { margin: 4px 0 0; color: var(--soft); }
+  .result { font-size: 30px; font-weight: 600; letter-spacing: -0.03em; color: var(--c); line-height: 1.1; margin-top: 4px; }
+  .case { display: inline-flex; margin-top: 6px; padding: 10px 16px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 12%, var(--ink)); text-decoration: none; font-weight: 500; font-size: 14px; transition: background 0.15s; }
+  .case:hover { background: color-mix(in srgb, var(--c) 24%, var(--ink)); }
+  .demo { min-width: 0; }
+  @media (max-width: 860px) {
+    .project, .project.right { grid-template-columns: 1fr; padding: 10vh var(--gutter); gap: 40px; }
+    .project.right .story { order: 0; }
+    h2 { font-size: 36px; }
+  }
+</style>

@@ -1,0 +1,70 @@
+---
+import terrain from '../assets/terrain/peninsula.svg?url';
+import elev from '../assets/terrain/peninsula-elev.json';
+import { getHikes, totals } from '../lib/hikes';
+import { SHOW_HIKES } from '../data/site';
+
+const hikes = SHOW_HIKES ? await getHikes() : [];
+const sum = totals(hikes);
+const featured = hikes.filter(h => h.data.featured);
+
+// The hike lines share the terrain's view box, so they sit exactly on it.
+const VW = 1440, VH = Math.round((1440 * elev.height) / elev.width);
+const project = ([lon, lat]: [number, number]) => [
+  (((lon - elev.west) / (elev.east - elev.west)) * VW).toFixed(1),
+  (((elev.north - lat) / (elev.north - elev.south)) * VH).toFixed(1),
+].join(',');
+const onMap = hikes.filter(h => h.line.length > 1 && h.line.every(([lon, lat]) => lon >= elev.west && lon <= elev.east && lat >= elev.south && lat <= elev.north));
+const kind = { hike: 'Hike', scramble: 'Scramble', climb: 'Climb' } as const;
+---
+<section id="mountains">
+  <div class="ground" aria-hidden="true">
+    <img src={terrain} alt="" width="1440" height={VH} loading="lazy" />
+    <svg viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="xMidYMid slice">
+      {SHOW_HIKES && onMap.map(h => <path class="branch" data-hike={h.slug} d={`M${h.line.map(project).join('L')}`} />)}
+    </svg>
+  </div>
+  <span class="junction" data-junction aria-hidden="true"></span>
+  <div class="over">
+    <h2>Mountains</h2>
+    <p>Hiking, scrambling and climbing, mostly around Cape Town and further into the Western Cape.{SHOW_HIKES && " Each line is a route I've done."}</p>
+    {SHOW_HIKES && <dl class="totals">
+      <div><dt class="mono">Routes</dt><dd data-total="routes" data-count={sum.routes}>{sum.routes}</dd></div>
+      <div><dt class="mono">Metres climbed</dt><dd data-total="metres" data-count={sum.metresClimbed}>{sum.metresClimbed.toLocaleString('en')}</dd></div>
+      <div><dt class="mono">Areas</dt><dd data-total="areas" data-count={sum.areas}>{sum.areas}</dd></div>
+    </dl>}
+  </div>
+  {SHOW_HIKES && <ul class="featured">
+    {featured.map(h => (
+      <li data-hike={h.slug}>
+        <span>{h.data.name}</span>
+        <span class="mono">{kind[h.data.kind]}{h.data.led && ' · Led'}{h.data.trailWork && ' · Trail work'}</span>
+      </li>
+    ))}
+    <li class="all"><a href="/mountains">All the hikes →</a></li>
+  </ul>}
+</section>
+
+<style>
+  #mountains { position: relative; z-index: 2; height: 150vh; min-height: 900px; padding: 18vh 110px 0 var(--gutter); }
+  /* No box: the terrain rises out of the page, so the page becomes the map. */
+  .ground { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 88%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 88%, transparent 100%); }
+  .ground img, .ground svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .branch { fill: none; stroke: var(--trail); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .junction { position: absolute; z-index: 2; left: 55%; top: 46%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); border: 3px solid var(--trail); }
+  .over { position: relative; z-index: 2; max-width: 560px; }
+  h2 { font-size: clamp(44px, 6vw, 84px); margin-bottom: 12px; }
+  .over p { color: var(--soft); margin: 0; }
+  .totals { display: flex; gap: 48px; margin: 26px 0 0; }
+  .totals dd { margin: 0; font-size: 44px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+  .featured { position: absolute; z-index: 2; left: var(--gutter); bottom: 14vh; width: 340px; margin: 0; padding: 14px 16px; list-style: none; border-radius: 14px; background: rgba(13, 18, 21, 0.82); backdrop-filter: blur(8px); border: 1px solid var(--line); }
+  .featured li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .featured li.all { border: 0; }
+  .featured a { color: var(--trail); text-decoration: none; }
+  @media (max-width: 860px) {
+    #mountains { padding: 12vh var(--gutter) 0; height: 140vh; }
+    .totals { gap: 28px; }
+    .totals dd { font-size: 34px; }
+    .featured { right: var(--gutter); width: auto; }
+  }
+</style>

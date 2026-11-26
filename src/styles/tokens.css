@@ -1,0 +1,16 @@
+:root {
+  --ink: #0d1215;
+  --ink-2: #141b20;
+  --line: #22303a;
+  --text: #e9eef1;
+  --soft: #c4ced4;
+  --dim: #8d9aa3;
+  --trail: #e9a37f;
+  --trove: #e9c64a;
+  --spoor: #d9693f;
+  --trek: #4a98e0;
+  --sans: "Geist Variable", system-ui, sans-serif;
+  --mono: "Geist Mono Variable", ui-monospace, monospace;
+  --gutter: 44px;
+}
+@media (max-width: 860px) { :root { --gutter: 20px; } }

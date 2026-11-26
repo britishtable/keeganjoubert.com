@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="About — Keegan Joubert" description="Keegan Joubert is a software developer in Cape Town who builds the apps he'd want to use, and keeps the important parts free.">
+  <main class="about">
+    <h1>About</h1>
+    <p>I'm a software developer in Cape Town, heading towards product management.</p>
+    <p>I work the same way on everything: I find a real problem I have myself, where the apps out there aren't as good as they'd be if it were up to me, and I build the one I'd want. I put the effort into powerful features and keep the important parts free, rather than squeezing it for money.</p>
+    <p>Most of my free time goes to the mountains: hiking, scrambling and climbing around Cape Town and further into the Western Cape. Otherwise it's tennis, guitar, music and indoor bouldering.</p>
+    <ul class="links">
+      <li><a href="https://www.linkedin.com/in/keegan-joubert-63a209301">LinkedIn ↗</a></li>
+      <li><a href="https://github.com/britishtable">GitHub ↗</a></li>
+    </ul>
+  </main>
+</Base>
+<style>
+  .about { padding: 130px var(--gutter) 80px; max-width: 760px; }
+  h1 { font-size: clamp(44px, 7vw, 76px); margin-bottom: 30px; }
+  p { color: var(--soft); font-size: 18px; line-height: 1.65; }
+  .links { list-style: none; padding: 0; display: flex; gap: 10px; margin-top: 30px; }
+  .links a { display: inline-block; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line); text-decoration: none; }
+</style>

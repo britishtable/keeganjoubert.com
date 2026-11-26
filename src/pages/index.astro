@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Project from '../components/Project.astro';
+import MountainsEnd from '../components/MountainsEnd.astro';
+import RouteLine from '../components/RouteLine.astro';
+import TrailMap from '../components/TrailMap.astro';
+import TroveDemo from '../components/demos/TroveDemo.astro';
+import SpoorDemo from '../components/demos/SpoorDemo.astro';
+import TrekDemo from '../components/demos/TrekDemo.astro';
+import { projects } from '../data/projects';
+---
+<Base title="Keegan Joubert" description="Software developer in Cape Town. I build the apps I'd want to use, and keep the important parts free.">
+  <Hero />
+  <RouteLine />
+  <TrailMap />
+  <main>
+    <Project project={projects[0]} side="left"><TroveDemo slot="demo" /></Project>
+    <Project project={projects[1]} side="right"><SpoorDemo slot="demo" /></Project>
+    <Project project={projects[2]} side="left"><TrekDemo slot="demo" /></Project>
+    <MountainsEnd />
+  </main>
+</Base>

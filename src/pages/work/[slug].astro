@@ -1,0 +1,46 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('work')).map(entry => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const slug = entry.id;
+---
+<Base title={`${entry.data.name} — Keegan Joubert`} description={entry.data.summary}>
+  <main class="case" style={`--c: ${entry.data.color}`}>
+    <a class="back" href={`/#${slug}`}>← Back</a>
+    <div class="head">
+      <img src={entry.data.icon} alt="" width="96" height="96" style={`view-transition-name: icon-${slug}`} />
+      <div>
+        <h1 style={`view-transition-name: title-${slug}`}>{entry.data.name}</h1>
+        <p>{entry.data.summary}</p>
+      </div>
+    </div>
+    <div class="seg" aria-hidden="true"></div>
+    <article><Content /></article>
+    <ul class="links">{entry.data.links.map(l => <li><a href={l.url}>{l.label} ↗</a></li>)}</ul>
+  </main>
+</Base>
+
+<style>
+  .case { padding: 110px var(--gutter) 80px; max-width: 1100px; }
+  .back { color: var(--dim); text-decoration: none; font-size: 14px; }
+  .back:hover { color: var(--text); }
+  .head { display: flex; gap: 24px; align-items: center; margin: 28px 0 30px; }
+  .head img { width: 96px; height: 96px; border-radius: 24px; flex: none; }
+  h1 { font-size: clamp(44px, 7vw, 76px); }
+  .head p { margin: 10px 0 0; color: var(--soft); font-size: 18px; max-width: 620px; }
+  .seg { height: 5px; border-radius: 3px; background: var(--c); margin-bottom: 40px; }
+  article { max-width: 720px; color: var(--soft); font-size: 17px; line-height: 1.65; }
+  article :global(h2) { color: var(--text); font-size: 26px; letter-spacing: -0.03em; margin: 44px 0 12px; }
+  article :global(strong) { color: var(--text); }
+  article :global(li) { margin-bottom: 6px; }
+  article :global(a) { color: var(--c); }
+  .links { list-style: none; padding: 0; margin: 48px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .links a { display: inline-block; padding: 9px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); text-decoration: none; font-size: 14px; }
+  .links a:hover { background: color-mix(in srgb, var(--c) 15%, var(--ink)); }
+  @media (max-width: 860px) { .head { flex-direction: column; align-items: flex-start; } .head img { width: 72px; height: 72px; border-radius: 18px; } }
+</style>
