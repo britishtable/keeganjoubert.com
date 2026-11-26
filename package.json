@@ -18,7 +18,8 @@
     "lighthouse": "npm run build && lhci autorun",
     "prelaunch": "npm run build && node scripts/prelaunch.mjs",
     "deploy": "npm run prelaunch && wrangler deploy",
-    "stills": "node scripts/stills.mjs"
+    "stills": "node scripts/stills.mjs",
+    "trek-map": "tsx scripts/trek-map.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

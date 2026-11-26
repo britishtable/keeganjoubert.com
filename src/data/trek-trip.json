@@ -1,0 +1,20 @@
+{
+  "name": "Cape Town long weekend",
+  "days": [
+    { "id": "d1", "label": "Day 1", "date": "Fri 9 Oct" },
+    { "id": "d2", "label": "Day 2", "date": "Sat 10 Oct" },
+    { "id": "d3", "label": "Day 3", "date": "Sun 11 Oct" }
+  ],
+  "places": [
+    { "id": "p1", "name": "Guesthouse in Gardens", "category": "lodging", "dayId": "d1", "at": [18.4135, -33.9335] },
+    { "id": "p2", "name": "Bo-Kaap", "category": "sights", "dayId": "d1", "at": [18.4155, -33.9205] },
+    { "id": "p3", "name": "Table Mountain Cableway", "category": "outdoors", "dayId": "d1", "at": [18.4033, -33.948] },
+    { "id": "p4", "name": "V&A Waterfront", "category": "food", "dayId": "d1", "at": [18.4205, -33.9036] },
+    { "id": "p5", "name": "Kirstenbosch", "category": "outdoors", "dayId": "d2", "at": [18.4325, -33.9875] },
+    { "id": "p6", "name": "Kalk Bay harbour", "category": "food", "dayId": "d2", "at": [18.448, -34.128] },
+    { "id": "p7", "name": "Boulders Beach", "category": "sights", "dayId": "d2", "at": [18.4515, -34.1975] },
+    { "id": "p8", "name": "Cape Point", "category": "outdoors", "dayId": "d2", "at": [18.497, -34.357] },
+    { "id": "p9", "name": "Chapman's Peak Drive", "category": "sights", "dayId": "d3", "at": [18.36, -34.088] },
+    { "id": "p10", "name": "Hout Bay market", "category": "food", "dayId": "d3", "at": [18.349, -34.05] }
+  ]
+}

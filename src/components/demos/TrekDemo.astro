@@ -1,103 +1,185 @@
 ---
-// TrekBoard: drop pins on a map, then see the same trip as a plan, a record, and a look back.
+// TrekBoard's trip screen, finished: the trip on a map (TrekBoard's OpenFreeMap style), the same stops as a list by day,
+// and the Today view for ticking stops off. Places, days and categories follow TrekBoard's own model.
+import { Image } from 'astro:assets';
+import mapImage from '../../assets/demos/trek-map.png';
+import trip from '../../data/trek-trip.json';
 ---
-<div class="trek" data-demo role="group" aria-label="TrekBoard demo">
-  <p class="static">In TrekBoard you drop pins on a map and group them by day to plan a trip, add notes and times to each stop as you go, and look back on it afterwards. It works offline, with no account.</p>
-  <div class="live" hidden>
-    <div class="tabs" role="tablist" aria-label="Trip stage">
-      <button role="tab" aria-selected="true">Plan</button>
-      <button role="tab" aria-selected="false" tabindex="-1">Record</button>
-      <button role="tab" aria-selected="false" tabindex="-1">Look back</button>
+<div class="tb" role="group" aria-label="TrekBoard demo">
+  <header class="appbar">
+    <span class="mark" aria-hidden="true"></span>
+    <span class="trip">{trip.name}</span>
+    <div class="seg" role="tablist" aria-label="View">
+      <button role="tab" id="tb-tab-map" aria-controls="tb-map" aria-selected="true">Map</button>
+      <button role="tab" id="tb-tab-list" aria-controls="tb-list" aria-selected="false" tabindex="-1">List</button>
+      <button role="tab" id="tb-tab-today" aria-controls="tb-today" aria-selected="false" tabindex="-1">Today</button>
     </div>
-    <div class="board" tabindex="0" role="application" aria-label="Map. Click, or press Enter, to drop a pin.">
-      <svg aria-hidden="true">
-        <path class="coast" d="M0 210 C70 190 110 230 170 200 C230 170 250 120 320 130 C390 140 420 90 520 100 L900 90 L900 400 L0 400 Z" />
-        <path class="legs" d="" />
-        <path class="travelled" d="" />
-      </svg>
-      <p class="recorded" hidden>Add notes and times to each stop as you go.</p>
+  </header>
+
+  <section class="panel" role="tabpanel" id="tb-map" aria-labelledby="tb-tab-map">
+    <div class="map" tabindex="0" role="application" aria-label="Trip map. Tap or press Enter to add a stop to the selected day.">
+      <Image src={mapImage} alt="" widths={[280, 560]} sizes="(max-width: 600px) 100vw, 280px" format="webp" quality={70} loading="lazy" />
+      <svg class="legs" aria-hidden="true"></svg>
+      <div class="pins"></div>
+      <span class="attr">© OpenFreeMap · OpenStreetMap</span>
     </div>
-    <ul class="days" aria-live="polite"><li class="empty">Drop a pin to start a day</li></ul>
-    <p class="summary" hidden aria-live="polite"></p>
-  </div>
+    <fieldset class="days">
+      <legend>Add stops to</legend>
+      {trip.days.map((d, i) => <label><input type="radio" name="tb-day" value={d.id} checked={i === 0} /><span>{d.label}</span></label>)}
+    </fieldset>
+  </section>
+
+  <section class="panel list" role="tabpanel" id="tb-list" aria-labelledby="tb-tab-list" hidden></section>
+
+  <section class="panel today" role="tabpanel" id="tb-today" aria-labelledby="tb-tab-today" hidden>
+    <div class="today-head">
+      <span>Today</span>
+      <select aria-label="Day">{trip.days.map(d => <option value={d.id}>{d.label}</option>)}</select>
+    </div>
+    <p class="summary" aria-live="polite"></p>
+    <ul class="stops"></ul>
+  </section>
 </div>
 
 <style>
-  .trek { --c: var(--trek); border-radius: 20px; background: var(--ink-2); border: 1px solid var(--line); padding: 20px; min-height: 420px; }
-  .static { color: var(--soft); margin: 0; }
-  .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
-  [role="tab"] { padding: 6px 12px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, 0.06); color: var(--dim); font: 500 13px var(--sans); cursor: pointer; }
-  [role="tab"][aria-selected="true"] { background: color-mix(in srgb, var(--c) 24%, var(--ink-2)); color: var(--text); }
-  .board { position: relative; height: 280px; border-radius: 14px; overflow: hidden; background: #152029; cursor: copy; }
-  .board:focus-visible { outline: 2px solid var(--trek); outline-offset: 3px; }
-  .board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .coast { fill: #1c2c37; stroke: #2c4150; }
-  .legs { fill: none; stroke: var(--trek); stroke-width: 2.5; stroke-dasharray: 6 6; }
-  .travelled { fill: none; stroke: var(--trek); stroke-width: 3.5; stroke-linecap: round; opacity: 0; transition: opacity 0.2s; }
-  .recording .travelled { opacity: 1; }
-  .recording .legs { opacity: 0.3; }
-  /* Pins, day chips and the summary are made by the script, so their styles can't be scoped. */
-  .board :global(.pin) { position: absolute; width: 26px; height: 26px; margin: -31px 0 0 -13px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--trek); display: grid; place-items: center; font: 600 11px var(--mono); color: #fff; animation: drop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
-  .board :global(.pin span) { transform: rotate(45deg); }
-  @keyframes drop { from { transform: rotate(-45deg) translate(8px, -12px); opacity: 0; } }
-  .recorded { position: absolute; left: 12px; bottom: 10px; margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(13, 18, 21, 0.85); font-size: 13px; color: var(--soft); }
-  .days { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 14px 0 0; }
-  .days :global(li) { padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); font: 500 12px var(--mono); color: var(--soft); }
-  .summary { margin: 14px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  /* TrekBoard's look: clean white chrome, Tailwind-style greys, blue accents, OpenFreeMap underneath. */
+  .tb { --text: #1f2937; --muted: #6b7280; --line: #e5e7eb; --blue: #2563eb;
+    position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; color: var(--text); font: 13px/1.35 var(--sans); color-scheme: light; }
+  .tb button, .tb select { font: inherit; color: inherit; }
+  .tb :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .appbar { flex: none; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+  .mark { width: 24px; height: 24px; flex: none; border-radius: 7px; background: url('/icons/trekboard.svg') center / cover; }
+  .trip { flex: 1; min-width: 0; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seg { flex: none; display: flex; padding: 2px; border-radius: 9px; background: #f3f4f6; }
+  .seg button { border: 0; background: none; padding: 5px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 500; color: var(--muted); cursor: pointer; }
+  .seg [aria-selected="true"] { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+
+  .panel { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+  .panel[hidden] { display: none; }
+  .map { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #9fc3fb; cursor: crosshair; }
+  .map :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .legs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .legs :global(path) { fill: none; stroke: #1f2937; stroke-opacity: 0.55; stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; }
+  .pins { position: absolute; inset: 0; pointer-events: none; }
+  .pins :global(.pin) { position: absolute; width: 24px; height: 24px; margin: -28px 0 0 -12px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--pc); border: 2px solid #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); display: grid; place-items: center; }
+  .pins :global(.pin span) { transform: rotate(45deg); font: 700 10px var(--sans); color: #fff; }
+  .pins :global(.pin.new) { animation: drop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+  @keyframes drop { from { transform: rotate(-45deg) translate(6px, -10px); opacity: 0; } }
+  .attr { position: absolute; right: 6px; bottom: 54px; font-size: 8.5px; color: #374151; background: rgba(255, 255, 255, 0.8); padding: 1px 5px; border-radius: 6px; }
+  .days { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 8px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.94); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+  .days legend { float: left; font-size: 10.5px; color: var(--muted); padding: 0; margin-right: 2px; }
+  .days label { position: relative; }
+  .days input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .days span { display: block; padding: 5px 9px; border-radius: 99px; font-size: 11px; font-weight: 500; background: #f3f4f6; }
+  .days input:checked + span { background: var(--blue); color: #fff; }
+  .days input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .list { overflow-y: auto; padding: 8px 12px 14px; }
+  .list :global(h4) { margin: 10px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--text); }
+  .list :global(ul) { list-style: none; margin: 0; padding: 0; }
+  .list :global(li) { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 4px; border-radius: 10px; background: #f9fafb; border: 1px solid var(--line); }
+  .list :global(li i) { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--pc); }
+  .list :global(li small) { margin-left: auto; color: var(--muted); font-size: 10.5px; }
+
+  .today { overflow-y: auto; padding: 10px 12px 14px; }
+  .today-head { display: flex; align-items: center; justify-content: space-between; }
+  .today-head span { font-weight: 600; font-size: 13px; color: #374151; }
+  .today select { padding: 5px 8px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; font-size: 12px; }
+  .summary { margin: 8px 0 10px; font-size: 11.5px; color: var(--muted); }
+  .stops { list-style: none; margin: 0; padding: 0; }
+  .stops :global(label) { display: flex; align-items: center; gap: 10px; padding: 10px; margin-bottom: 5px; border-radius: 10px; border: 1px solid var(--line); cursor: pointer; }
+  .stops :global(input) { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+  .stops :global(.done) { color: #9ca3af; text-decoration: line-through; }
+  .stops :global(i) { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--pc); }
+  @media (prefers-reduced-motion: reduce) { .pins :global(.pin.new) { animation: none; } }
 </style>
 
 <script>
   import { enableTabs } from '../../lib/tabs';
+  import { addPlace, CATEGORIES, lonLatToPixel, pixelToLonLat, placesByDay, toggleVisited, visitedSummary, type Category, type LonLat, type Trip } from '../../lib/demos/trek';
+  import tripData from '../../data/trek-trip.json';
+  import mapInfo from '../../data/trek-map.json';
 
-  const PER_DAY = 2;
-  for (const root of document.querySelectorAll<HTMLElement>('.trek[data-demo]')) {
-    root.querySelector<HTMLElement>('.live')!.hidden = false;
-    root.querySelector<HTMLElement>('.static')!.hidden = true;
-    const board = root.querySelector<HTMLElement>('.board')!;
-    const legs = root.querySelector('.legs')!, travelled = root.querySelector('.travelled')!;
-    const days = root.querySelector('.days')!, summary = root.querySelector<HTMLElement>('.summary')!;
-    const recorded = root.querySelector<HTMLElement>('.recorded')!;
-    const pins: [number, number][] = [];
-    let stage = 0;
+  const root = document.querySelector<HTMLElement>('.tb')!;
+  const map = root.querySelector<HTMLElement>('.map')!, pins = root.querySelector<HTMLElement>('.pins')!, legs = root.querySelector<SVGSVGElement>('.legs')!;
+  const SIZE: [number, number] = [mapInfo.width, mapInfo.height];
+  let trip = tripData as Trip;
+  let lastAdded = '';
+  const NEW_CATEGORIES: Category[] = ['food', 'sights', 'outdoors', 'shopping', 'entertainment'];
 
-    const line = (pts: [number, number][]) => (pts.length > 1 ? `M${pts.map(p => p.join(',')).join('L')}` : '');
-    function render() {
-      legs.setAttribute('d', line(pins));
-      travelled.setAttribute('d', line(pins));
-      const n = Math.ceil(pins.length / PER_DAY);
-      days.innerHTML = pins.length
-        ? Array.from({ length: n }, (_, d) => `<li>Day ${d + 1} · stops ${pins.slice(d * PER_DAY, d * PER_DAY + PER_DAY).map((_, k) => d * PER_DAY + k + 1).join(', ')}</li>`).join('')
-        : '<li class="empty">Drop a pin to start a day</li>';
-      // About 1.6 km per 100 px of map, enough to give the look-back a feel of distance.
-      const km = pins.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pins[i - 1][0], p[1] - pins[i - 1][1]) * 0.016 : 0), 0);
-      summary.textContent = `${n} day${n === 1 ? '' : 's'} · ${pins.length} stop${pins.length === 1 ? '' : 's'} · ${km.toFixed(1)} km`;
-    }
-    function drop(x: number, y: number) {
-      if (pins.length >= 8) { pins.length = 0; board.querySelectorAll('.pin').forEach(p => p.remove()); }
-      pins.push([Math.round(x), Math.round(y)]);
-      const pin = document.createElement('div');
-      pin.className = 'pin'; pin.style.left = `${x}px`; pin.style.top = `${y}px`;
-      pin.innerHTML = `<span>${pins.length}</span>`;
-      board.appendChild(pin);
-      render();
-    }
-    board.addEventListener('click', e => { const r = board.getBoundingClientRect(); drop(e.clientX - r.left, e.clientY - r.top); });
-    board.addEventListener('keydown', e => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      e.preventDefault();
-      // From the keyboard, pins step across the map.
-      const r = board.getBoundingClientRect(), k = pins.length;
-      drop(r.width * (0.15 + (k % 5) * 0.17), r.height * (0.3 + (k % 2) * 0.3));
-    });
-
-    enableTabs(root);
-    root.addEventListener('tabchange', e => {
-      stage = (e as CustomEvent<number>).detail;
-      board.classList.toggle('recording', stage === 1);
-      recorded.hidden = stage !== 1;
-      summary.hidden = stage !== 2;
-      days.toggleAttribute('hidden', stage === 2);
-    });
-    render();
+  // The image is drawn with object-fit: cover, so map pixels are scaled and centred inside the panel.
+  function fit() {
+    const w = map.clientWidth, h = map.clientHeight, s = Math.max(w / SIZE[0], h / SIZE[1]);
+    return { s, ox: (w - SIZE[0] * s) / 2, oy: (h - SIZE[1] * s) / 2 };
   }
+  const toScreen = (at: LonLat) => { const f = fit(), [x, y] = lonLatToPixel(at, mapInfo.view, SIZE); return [x * f.s + f.ox, y * f.s + f.oy]; };
+  const fromScreen = (x: number, y: number) => { const f = fit(); return pixelToLonLat([(x - f.ox) / f.s, (y - f.oy) / f.s], mapInfo.view, SIZE); };
+  const color = (c: Category) => CATEGORIES[c].color;
+
+  function renderMap() {
+    const byDay = placesByDay(trip);
+    pins.innerHTML = '';
+    legs.innerHTML = '';
+    for (const day of trip.days) {
+      const pts = byDay[day.id].map(p => toScreen(p.at));
+      if (pts.length > 1) {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M${pts.map(p => p.join(',')).join('L')}`);
+        legs.appendChild(path);
+      }
+      byDay[day.id].forEach((p, i) => {
+        const [x, y] = toScreen(p.at);
+        const el = document.createElement('div');
+        el.className = `pin${p.id === lastAdded ? ' new' : ''}`;
+        el.style.cssText = `left:${x}px; top:${y}px; --pc:${color(p.category)}`;
+        el.title = `${p.name} · ${day.label}`;
+        el.innerHTML = `<span>${i + 1}</span>`;
+        pins.appendChild(el);
+      });
+    }
+  }
+
+  function renderList() {
+    const byDay = placesByDay(trip);
+    root.querySelector('.list')!.innerHTML = trip.days.map(d => `<h4>${d.label} · ${d.date ?? ''}</h4><ul>${byDay[d.id].map(p =>
+      `<li style="--pc:${color(p.category)}"><i></i><span>${p.name}</span><small>${CATEGORIES[p.category].label}</small></li>`).join('')}</ul>`).join('');
+  }
+
+  const select = root.querySelector<HTMLSelectElement>('.today select')!;
+  function renderToday() {
+    const day = trip.days.find(d => d.id === select.value)!;
+    root.querySelector('.summary')!.textContent = `${day.label}${day.date ? ` · ${day.date}` : ''} · ${visitedSummary(trip, day.id)}`;
+    const ul = root.querySelector('.stops')!;
+    ul.innerHTML = '';
+    for (const p of placesByDay(trip)[day.id]) {
+      const li = document.createElement('li');
+      li.innerHTML = `<label style="--pc:${color(p.category)}"><input type="checkbox" aria-label="Visited ${p.name}" ${p.visited ? 'checked' : ''} /><i></i><span class="${p.visited ? 'done' : ''}">${p.name}</span></label>`;
+      li.querySelector('input')!.addEventListener('change', () => { trip = toggleVisited(trip, p.id); renderToday(); root.querySelector<HTMLInputElement>(`input[aria-label="Visited ${p.name}"]`)?.focus(); });
+      ul.appendChild(li);
+    }
+  }
+  select.addEventListener('change', renderToday);
+
+  function add(at: LonLat) {
+    const dayId = root.querySelector<HTMLInputElement>('input[name="tb-day"]:checked')!.value;
+    trip = addPlace(trip, dayId, at, NEW_CATEGORIES[trip.places.length % NEW_CATEGORIES.length]);
+    lastAdded = trip.places[trip.places.length - 1].id;
+    renderMap();
+  }
+  map.addEventListener('click', e => { const r = map.getBoundingClientRect(); add(fromScreen(e.clientX - r.left, e.clientY - r.top)); });
+  map.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    // From the keyboard, stops step across the visible map.
+    const k = trip.places.length;
+    add(fromScreen(map.clientWidth * (0.3 + (k % 4) * 0.13), map.clientHeight * (0.3 + (k % 3) * 0.12)));
+  });
+
+  enableTabs(root);
+  root.addEventListener('tabchange', e => {
+    const i = (e as CustomEvent<number>).detail;
+    if (i === 0) renderMap(); else if (i === 1) renderList(); else renderToday();
+  });
+  new ResizeObserver(() => { lastAdded = ''; renderMap(); }).observe(map);
+  renderMap();
 </script>

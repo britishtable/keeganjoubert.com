@@ -24,9 +24,9 @@ test('the demos work by touch', async ({ page }) => {
   await page.locator('#student-trove .st').getByRole('button', { name: 'Scan a timetable' }).tap();
   await page.locator('#student-trove .st').getByRole('button', { name: /Import 11 classes/ }).tap();
   await expect(page.locator('#student-trove .grid .cls').first()).toBeVisible();
-  const board = page.locator('#trekboard .board');
-  await board.scrollIntoViewIfNeeded();
-  const b = (await board.boundingBox())!;
+  const map = page.locator('#trekboard .tb .map');
+  await map.scrollIntoViewIfNeeded();
+  const b = (await map.boundingBox())!;
   await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
-  await expect(page.locator('#trekboard .pin')).toHaveCount(1);
+  await expect(page.locator('#trekboard .tb .map .pin')).toHaveCount(11);
 });
