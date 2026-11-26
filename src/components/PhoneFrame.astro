@@ -1,0 +1,66 @@
+---
+// One phone frame for every demo: the app's own status bar inside, a hint and a link to the real app below.
+// On narrow screens the bezel goes (no phone inside a phone) and the screen becomes a full-width card.
+// Without JavaScript the frame shows a still of the app instead of the live screen.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  app: string;
+  href: string;
+  hint: string;
+  still?: ImageMetadata;
+  stillAlt: string;
+  /** Colour of the app's own status bar and screen background. */
+  screen?: string;
+  ink?: string;
+}
+const { app, href, hint, still, stillAlt, screen = '#f6f7f9', ink = '#1f2328' } = Astro.props;
+---
+<figure class="frame" style={`--app-screen:${screen}; --app-ink:${ink}`}>
+  <div class="phone">
+    <div class="screen">
+      <div class="status" aria-hidden="true"><span>9:41</span><span class="pill"></span><span class="sig">●●● ▮</span></div>
+      <div class="still">
+        {still ? <Image src={still} alt={stillAlt} widths={[320, 640]} sizes="320px" format="webp" quality={72} loading="lazy" /> : <p>{stillAlt}</p>}
+      </div>
+      <div class="live" hidden><slot /></div>
+    </div>
+  </div>
+  <figcaption class="under">
+    <span class="hint">{hint}</span>
+    <a href={href} target="_blank" rel="noopener">Open the real app ↗</a>
+  </figcaption>
+  <span class="visually-hidden">{app} demo</span>
+</figure>
+
+<style>
+  .frame { margin: 0; display: flex; flex-direction: column; align-items: center; }
+  .phone { position: relative; width: 300px; height: 612px; padding: 10px; border-radius: 46px; background: #06090b; box-shadow: 0 0 0 1px #2a3640, 0 30px 70px rgba(0, 0, 0, 0.55); }
+  .screen { position: relative; height: 100%; border-radius: 36px; overflow: hidden; background: var(--app-screen); color: var(--app-ink); display: flex; flex-direction: column; }
+  .status { flex: none; display: flex; justify-content: space-between; align-items: center; height: 34px; padding: 0 22px; font: 600 12px var(--sans); color: var(--app-ink); }
+  .pill { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); width: 84px; height: 22px; border-radius: 12px; background: #06090b; }
+  .sig { font-size: 9px; letter-spacing: 1px; }
+  .still, .live { flex: 1; min-height: 0; position: relative; }
+  .still :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .still p { padding: 20px; margin: 0; font-size: 14px; }
+  .live { display: flex; flex-direction: column; }
+  .live[hidden] { display: none; }
+  .under { width: 300px; display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; font: 500 12px var(--mono); color: var(--dim); }
+  .under a { color: var(--c, var(--trail)); text-decoration: none; white-space: nowrap; }
+  .under a:hover { text-decoration: underline; }
+  @media (max-width: 600px) {
+    .phone { width: 100%; height: 620px; padding: 0; border-radius: 22px; box-shadow: 0 0 0 1px #2a3640; }
+    .screen { border-radius: 22px; }
+    .pill { display: none; }
+    .under { width: 100%; }
+  }
+</style>
+
+<script>
+  // With JavaScript, swap the still for the live app.
+  for (const frame of document.querySelectorAll('.frame')) {
+    frame.querySelector<HTMLElement>(':scope > .phone > .screen > .live')!.hidden = false;
+    frame.querySelector<HTMLElement>(':scope > .phone > .screen > .still')!.hidden = true;
+  }
+</script>

@@ -8,6 +8,8 @@ import TrailMap from '../components/TrailMap.astro';
 import TroveDemo from '../components/demos/TroveDemo.astro';
 import SpoorDemo from '../components/demos/SpoorDemo.astro';
 import TrekDemo from '../components/demos/TrekDemo.astro';
+import PhoneFrame from '../components/PhoneFrame.astro';
+import { stills } from '../data/stills';
 import { projects } from '../data/projects';
 ---
 <Base title="Keegan Joubert" description="Software developer in Cape Town. I build the apps I'd want to use, and keep the important parts free.">
@@ -15,9 +17,9 @@ import { projects } from '../data/projects';
   <RouteLine />
   <TrailMap />
   <main>
-    <Project project={projects[0]} side="left"><TroveDemo slot="demo" /></Project>
-    <Project project={projects[1]} side="right"><SpoorDemo slot="demo" /></Project>
-    <Project project={projects[2]} side="left"><TrekDemo slot="demo" /></Project>
+    <Project project={projects[0]} side="left"><PhoneFrame slot="demo" app="Student Trove" href="https://studenttrove.co.za/apps/student-trove/" hint="Snap a timetable, tick a task" still={stills.trove} screen="#141b20" ink="#e9eef1" stillAlt="Student Trove on a phone: a week timetable with colour-coded classes."><TroveDemo /></PhoneFrame></Project>
+    <Project project={projects[1]} side="right"><PhoneFrame slot="demo" app="KaapSpoor" href="https://britishtable.github.io/KaapSpoor/" hint="Drag along the climb" still={stills.spoor} screen="#141b20" ink="#e9eef1" stillAlt="KaapSpoor on a phone: the Platteklip Gorge route page with its map and elevation profile."><SpoorDemo /></PhoneFrame></Project>
+    <Project project={projects[2]} side="left"><PhoneFrame slot="demo" app="TrekBoard" href="https://britishtable.github.io/TrekBoard/" hint="Tap the map to add a stop" still={stills.trek} screen="#141b20" ink="#e9eef1" stillAlt="TrekBoard on a phone: a trip map with numbered stops grouped by day."><TrekDemo /></PhoneFrame></Project>
     <MountainsEnd />
   </main>
 </Base>

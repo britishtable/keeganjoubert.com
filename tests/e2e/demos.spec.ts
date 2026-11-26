@@ -128,15 +128,7 @@ test.describe('TrekBoard demo', () => {
   });
 });
 
-test.describe('without JavaScript', () => {
-  test.use({ javaScriptEnabled: false });
-  test('each demo still says what it shows', async ({ page }) => {
-    await page.goto('/');
-    for (const id of ['student-trove', 'kaapspoor', 'trekboard']) {
-      await expect(page.locator(`#${id} [data-demo] .static`)).toBeVisible();
-    }
-  });
-});
+// Without JavaScript: covered by frame.spec.ts (each phone shows a still and a description).
 
 test('on a phone, swiping up or down over the KaapSpoor chart still scrolls the page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
