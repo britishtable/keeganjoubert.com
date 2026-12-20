@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const app = (page: Page) => page.locator('#kaapspoor .phone .ks');
-test.beforeEach(async ({ page }) => { await page.goto('/'); await page.locator('#kaapspoor').scrollIntoViewIfNeeded(); });
+const app = (page: Page) => page.locator('#spoorsny .phone .ks');
+test.beforeEach(async ({ page }) => { await page.goto('/'); await page.locator('#spoorsny').scrollIntoViewIfNeeded(); });
 
 // Distance from the map's position dot to the nearest point of the drawn route.
 const dotOffRoute = (page: Page) => app(page).evaluate(root => {
@@ -12,7 +12,7 @@ const dotOffRoute = (page: Page) => app(page).evaluate(root => {
   return best;
 });
 
-test('it is KaapSpoor\'s route page for Platteklip Gorge, with the real facts', async ({ page }) => {
+test('it is Spoorsny\'s route page for Platteklip Gorge, with the real facts', async ({ page }) => {
   await expect(app(page).locator('.appbar h3')).toHaveText('Platteklip Gorge');
   await expect(app(page).locator('.crumbs')).toHaveText('Peninsula / Table Mountain / Front Face');
   await expect(app(page).locator('.facts')).toContainText('Grade');
@@ -46,7 +46,7 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
   test('the map is there too', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#kaapspoor').scrollIntoViewIfNeeded();
+    await page.locator('#spoorsny').scrollIntoViewIfNeeded();
     await expect(app(page).locator('.map img')).toBeVisible();
   });
 });

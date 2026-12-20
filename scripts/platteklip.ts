@@ -1,5 +1,5 @@
-// npm run platteklip — the real Platteklip Gorge route for the KaapSpoor demo: the elevation profile (with each point's
-// position) and a map crop in KaapSpoor's map style, from Keegan's hand-drawn KaapSpoor line, Copernicus elevation and
+// npm run platteklip — the real Platteklip Gorge route for the Spoorsny demo: the elevation profile (with each point's
+// position) and a map crop in Spoorsny's map style, from Keegan's hand-drawn Spoorsny line, Copernicus elevation and
 // OpenStreetMap paths. Committed, so the build needs none of them.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -27,7 +27,7 @@ const bbox = { west: cx - spanLon / 2, east: cx + spanLon / 2, south: cy - (span
 const grid = await readRegion([bbox.west, bbox.south, bbox.east, bbox.north], 280);
 const profile = profileOf(line, await readRegion([Math.min(...lons) - 0.003, Math.min(...lats) - 0.003, Math.max(...lons) + 0.003, Math.max(...lats) + 0.003], 160), 120);
 
-// Contours every 20 m, every fifth one darker, in KaapSpoor's colours.
+// Contours every 20 m, every fifth one darker, in Spoorsny's colours.
 const values = Array.from(grid.data);
 const lo = Math.ceil(Math.min(...values) / 20) * 20, hi = Math.max(...values);
 const levels = Array.from({ length: Math.floor((hi - lo) / 20) + 1 }, (_, k) => lo + k * 20);

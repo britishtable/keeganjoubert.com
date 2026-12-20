@@ -15,15 +15,15 @@ test('lists the sections top to bottom, like the page', async ({ page }) => {
   const dots = page.locator('nav.trail a');
   await expect(dots).toHaveCount(5);
   const labels = await dots.evaluateAll(as => as.map(a => a.getAttribute('aria-label')));
-  expect(labels).toEqual(['Top', 'Student Trove', 'KaapSpoor', 'TrekBoard', 'Mountains']);
+  expect(labels).toEqual(['Top', 'Student Trove', 'Spoorsny', 'TrekBoard', 'Mountains']);
   const ys = await dots.evaluateAll(as => as.map(a => a.getBoundingClientRect().top));
   expect([...ys].sort((a, b) => a - b)).toEqual(ys);
 });
 
 test('marks where you are', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(toSection('kaapspoor'));
-  await expect(page.locator('nav.trail a[aria-current="location"]')).toHaveAttribute('aria-label', 'KaapSpoor');
+  await page.evaluate(toSection('spoorsny'));
+  await expect(page.locator('nav.trail a[aria-current="location"]')).toHaveAttribute('aria-label', 'Spoorsny');
   await page.evaluate(toSection('mountains'));
   await expect(page.locator('nav.trail a[aria-current="location"]')).toHaveAttribute('aria-label', 'Mountains');
 });

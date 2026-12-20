@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["http://localhost/index.html", "http://localhost/about.html", "http://localhost/work/kaapspoor.html"],
+      "url": ["http://localhost/index.html", "http://localhost/about.html", "http://localhost/work/spoorsny.html"],
       "numberOfRuns": 1,
       "chromePath": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
       "settings": { "chromeFlags": "--headless=new" }

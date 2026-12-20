@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const APPS = [
   ['student-trove', 'https://studenttrove.co.za/apps/student-trove/'],
-  ['kaapspoor', 'https://britishtable.github.io/KaapSpoor/'],
+  ['spoorsny', 'https://spoorsny.app/'],
   ['trekboard', 'https://britishtable.github.io/TrekBoard/'],
 ] as const;
 

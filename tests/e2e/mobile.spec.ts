@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-for (const path of ['/', '/about', '/work/student-trove', '/work/kaapspoor', '/work/trekboard']) {
+for (const path of ['/', '/about', '/work/student-trove', '/work/spoorsny', '/work/trekboard']) {
   test(`${path} never scrolls sideways on a phone`, async ({ page }) => {
     await page.goto(path);
     await page.waitForTimeout(300);

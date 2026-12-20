@@ -1,6 +1,6 @@
 // The three projects on the home page. Wording agreed with Keegan; change it only with him.
 export interface Project {
-  slug: 'student-trove' | 'kaapspoor' | 'trekboard';
+  slug: 'student-trove' | 'spoorsny' | 'trekboard';
   name: string;
   color: string;
   icon: string;
@@ -18,7 +18,7 @@ export const projects: Project[] = [
     resultLabel: 'Result', result: '4.8★ on Google Play, nearly 4,000 downloads',
   },
   {
-    slug: 'kaapspoor', name: 'KaapSpoor', color: 'var(--spoor)', icon: '/icons/kaapspoor.svg',
+    slug: 'spoorsny', name: 'Spoorsny', color: 'var(--spoor)', icon: '/icons/spoorsny.svg',
     problem: "Mountain Meanders is great for planning a hike. On the day, the big hiking apps lock a lot behind premium and don't do everything they could.",
     approach: 'One app for the whole hike: planning, on the trail, and reports from other hikers, with the core free.',
     resultLabel: 'Status', result: 'In development, 133 routes live',

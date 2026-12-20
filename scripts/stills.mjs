@@ -7,7 +7,7 @@ const OUT = join(import.meta.dirname, '..', 'src', 'assets', 'demos');
 const b = await chromium.launch({ channel: 'msedge' });
 const p = await b.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 2 });
 await p.goto(process.env.STILLS_URL ?? 'http://localhost:4330/');
-for (const [id, name] of [['student-trove', 'trove'], ['kaapspoor', 'spoor'], ['trekboard', 'trek']]) {
+for (const [id, name] of [['student-trove', 'trove'], ['spoorsny', 'spoor'], ['trekboard', 'trek']]) {
   const screen = p.locator(`#${id} .phone > .screen > .live`);
   await screen.scrollIntoViewIfNeeded();
   await p.waitForTimeout(400);

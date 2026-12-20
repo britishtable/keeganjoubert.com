@@ -19,7 +19,7 @@
   const path = svg.querySelector('path')!;
   const gradient = svg.querySelector('linearGradient')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const SECTIONS: [string, string][] = [['#top', 'var(--trail)'], ['#student-trove', 'var(--trove)'], ['#kaapspoor', 'var(--spoor)'], ['#trekboard', 'var(--trek)'], ['#mountains', 'var(--trail)']];
+  const SECTIONS: [string, string][] = [['#top', 'var(--trail)'], ['#student-trove', 'var(--trove)'], ['#spoorsny', 'var(--spoor)'], ['#trekboard', 'var(--trek)'], ['#mountains', 'var(--trail)']];
   let samples: [number, number][] = [], total = 0, junctionLength = Infinity, arrived = false;
 
   const pageY = (r: DOMRect) => r.top + scrollY;

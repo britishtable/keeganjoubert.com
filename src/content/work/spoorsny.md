@@ -1,11 +1,11 @@
 ---
-name: "KaapSpoor"
+name: "Spoorsny"
 color: "var(--spoor)"
-icon: "/icons/kaapspoor.svg"
+icon: "/icons/spoorsny.svg"
 summary: "A hiking app for the Western Cape: planning, on the trail, and reports from other hikers, in one app."
 links:
-  - { label: "Early web preview", url: "https://britishtable.github.io/KaapSpoor/" }
-  - { label: "Code on GitHub", url: "https://github.com/britishtable/KaapSpoor" }
+  - { label: "Early web preview", url: "https://spoorsny.app/" }
+  - { label: "Code on GitHub", url: "https://github.com/britishtable/Spoorsny" }
 ---
 
 ## The problem

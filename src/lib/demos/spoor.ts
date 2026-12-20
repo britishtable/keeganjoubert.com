@@ -1,4 +1,4 @@
-// The KaapSpoor demo's map: place real coordinates on the map image.
+// The Spoorsny demo's map: place real coordinates on the map image.
 export interface Bbox { west: number; south: number; east: number; north: number }
 
 /** [lon, lat] → [x, y] on a map of `size` covering `bbox` (north up). */

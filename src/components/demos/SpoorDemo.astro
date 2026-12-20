@@ -1,5 +1,5 @@
 ---
-// KaapSpoor's route page for Platteklip Gorge, finished: the map in KaapSpoor's style with Keegan's hand-drawn route,
+// Spoorsny's route page for Platteklip Gorge, finished: the map in Spoorsny's style with Keegan's hand-drawn route,
 // and the elevation profile. Scrubbing the profile moves a dot along the route on the map.
 import mapUrl from '../../assets/terrain/platteklip-map.svg?url';
 import data from '../../data/platteklip.json';
@@ -14,7 +14,7 @@ const area = `${curve}L${x(km).toFixed(1)},${H}L${PAD},${H}Z`;
 const routeD = `M${route.map(p => p.join(',')).join('L')}`;
 const start = profile[0];
 ---
-<div class="ks" role="group" aria-label="KaapSpoor demo">
+<div class="ks" role="group" aria-label="Spoorsny demo">
   <header class="appbar">
     <span class="mark" aria-hidden="true"></span>
     <h3>Platteklip Gorge</h3>
@@ -54,30 +54,30 @@ const start = profile[0];
 </div>
 
 <style>
-  /* KaapSpoor's own palette: warm paper map, brown contours, terracotta route. */
-  .ks { --paper: #f4f1ea; --card: #fbf9f4; --text: #2b241d; --muted: #6f6253; --brown: #8a5a3b; --route: #c4552b; --line: #e3dccd;
+  /* Spoorsny's own palette: stone paper, green-black ink, fynbos green. The map keeps the app's warm paper and route line. */
+  .ks { --paper: #eaede7; --card: #f6f6f2; --text: #1b2420; --muted: #5d6862; --map: #f4f1ea; --route: #2f5d4e; --mapline: #c1663f; --line: #dfe3dc;
     flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--card); color: var(--text); font: 13px/1.35 var(--sans); color-scheme: light; }
   .appbar { flex: none; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-bottom: 1px solid var(--line); }
-  .mark { width: 24px; height: 24px; border-radius: 7px; background: var(--route) url('/icons/kaapspoor.svg') center / cover; }
+  .mark { width: 24px; height: 24px; border-radius: 7px; background: var(--route) url('/icons/spoorsny.svg') center / cover; }
   .appbar h3 { flex: 1; margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
-  .tag { padding: 2px 8px; border-radius: 99px; background: #f1e4d6; color: #8a4a2a; font-size: 10px; font-weight: 600; }
+  .tag { padding: 2px 8px; border-radius: 99px; background: #dde2da; color: #254a3e; font-size: 10px; font-weight: 600; }
   .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 14px; }
   .crumbs { margin: 0 0 8px; font-size: 11px; color: var(--muted); }
   .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 10px; }
   .facts div { padding: 7px 8px; border-radius: 10px; background: var(--paper); }
   .facts dt { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
   .facts dd { margin: 2px 0 0; font-size: 13px; font-weight: 600; }
-  .map { position: relative; aspect-ratio: 560 / 400; border-radius: 12px; overflow: hidden; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+  .map { position: relative; aspect-ratio: 560 / 400; border-radius: 12px; overflow: hidden; background: var(--map); box-shadow: inset 0 0 0 1px var(--line); }
   .map img, .map svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .casing { fill: none; stroke: #fff; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-  .route { fill: none; stroke: var(--route); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-  .start { fill: #fff; stroke: var(--route); stroke-width: 4.5; }
-  .dot { fill: var(--route); stroke: #fff; stroke-width: 5; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3)); }
+  .route { fill: none; stroke: var(--mapline); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .start { fill: #fff; stroke: var(--mapline); stroke-width: 4.5; }
+  .dot { fill: var(--mapline); stroke: #fff; stroke-width: 5; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3)); }
   .attr { position: absolute; right: 6px; bottom: 4px; font-size: 8.5px; color: var(--muted); background: rgba(244, 241, 234, 0.85); padding: 1px 5px; border-radius: 6px; }
   .chart { position: relative; margin-top: 12px; }
   .profile { display: block; width: 100%; height: 108px; cursor: ew-resize; touch-action: pan-y; border-radius: 8px; }
   .profile:focus-visible { outline: 2px solid var(--route); outline-offset: 3px; }
-  .area { fill: rgba(196, 85, 43, 0.14); }
+  .area { fill: rgba(47, 93, 78, 0.1); }
   .curve { fill: none; stroke: var(--route); stroke-width: 2.2; vector-effect: non-scaling-stroke; }
   .cursor { stroke: var(--text); stroke-opacity: 0.25; vector-effect: non-scaling-stroke; }
   /* A real circle over the stretched chart, so it stays round. */
@@ -126,5 +126,5 @@ const start = profile[0];
     else if (e.key === 'End') { e.preventDefault(); show(profile.length - 1); }
   });
   show(0);
-  addEventListener('demo:still', e => { if ((e as CustomEvent).detail === 'kaapspoor') show(Math.round(profile.length * 0.62)); });
+  addEventListener('demo:still', e => { if ((e as CustomEvent).detail === 'spoorsny') show(Math.round(profile.length * 0.62)); });
 </script>

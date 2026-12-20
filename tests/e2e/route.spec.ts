@@ -37,7 +37,7 @@ test('it still passes through every waypoint after a resize', async ({ page }) =
 
 test('the tip sits about 60% down the screen as you scroll', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#kaapspoor [data-step="approach"]').evaluate(el => window.scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight * 0.5));
+  await page.locator('#spoorsny [data-step="approach"]').evaluate(el => window.scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight * 0.5));
   await page.waitForTimeout(200);
   const tipY = await page.evaluate(() => {
     const path = document.querySelector<SVGPathElement>('#route path')!;

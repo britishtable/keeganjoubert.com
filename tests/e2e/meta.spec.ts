@@ -23,7 +23,7 @@ test('a missing page gets a proper not-found page', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Back to the start' })).toHaveAttribute('href', '/');
 });
 
-for (const path of ['/', '/about', '/work/student-trove', '/work/kaapspoor', '/work/trekboard']) {
+for (const path of ['/', '/about', '/work/student-trove', '/work/spoorsny', '/work/trekboard']) {
   test(`${path} has a title, description, canonical URL and share image`, async ({ page }) => {
     await page.goto(path);
     expect(await page.title()).toMatch(/Keegan Joubert/);

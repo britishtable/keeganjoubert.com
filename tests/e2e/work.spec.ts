@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const WORK = [['student-trove', 'Student Trove'], ['kaapspoor', 'KaapSpoor'], ['trekboard', 'TrekBoard']] as const;
+const WORK = [['student-trove', 'Student Trove'], ['spoorsny', 'Spoorsny'], ['trekboard', 'TrekBoard']] as const;
 const BANNED = [/routes i found/i, /\bjourney/i, /find my way/i, /where i find/i, /passionate/i, /cutting-edge/i];
 
 for (const [slug, name] of WORK) {
@@ -25,7 +25,7 @@ for (const [slug, name] of WORK) {
 
 test('the case study button on the home page opens the case study', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#kaapspoor').getByRole('link', { name: 'Case study →' }).click();
-  await expect(page).toHaveURL(/\/work\/kaapspoor$/);
-  await expect(page.locator('h1')).toHaveText('KaapSpoor');
+  await page.locator('#spoorsny').getByRole('link', { name: 'Case study →' }).click();
+  await expect(page).toHaveURL(/\/work\/spoorsny$/);
+  await expect(page.locator('h1')).toHaveText('Spoorsny');
 });

@@ -22,9 +22,9 @@ test('the hero uses the small-viewport height, so phone browser bars never cover
 
 test('the trail map marks the current section as the location, and only writes it when the section changes', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => document.getElementById('kaapspoor')!.scrollIntoView());
+  await page.evaluate(() => document.getElementById('spoorsny')!.scrollIntoView());
   await page.waitForTimeout(200);
-  await expect(page.locator('nav.trail a[aria-current="location"]')).toHaveAttribute('aria-label', 'KaapSpoor');
+  await expect(page.locator('nav.trail a[aria-current="location"]')).toHaveAttribute('aria-label', 'Spoorsny');
   const writes = await page.evaluate(async () => {
     let n = 0;
     const obs = new MutationObserver(m => { n += m.length; });
@@ -63,7 +63,7 @@ test.describe('demo controls on a phone', () => {
   test('every control is at least 40 × 40 px', async ({ page }) => {
     await page.goto('/');
     const small: string[] = [];
-    for (const id of ['student-trove', 'kaapspoor', 'trekboard']) {
+    for (const id of ['student-trove', 'spoorsny', 'trekboard']) {
       await page.locator(`#${id}`).scrollIntoViewIfNeeded();
       small.push(...await page.locator(`#${id} .frame`).evaluate(f => [...f.querySelectorAll('button, select, a, label:has(input), [role="slider"]')]
         .filter(el => (el as HTMLElement).offsetParent !== null)
