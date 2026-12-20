@@ -27,7 +27,7 @@ One app for the whole hike: planning, on the trail, and community reports.
 - **A map made for hiking:** contours, hillshade and named paths, served from static files so it can work offline.
 - **Route lines and elevation profiles:** I draw the lines by hand from each route's description and my own
   experience of walking it, and the elevation comes from Copernicus data.
-- **Accounts** with Google and Apple sign-in, behind a Java API whose contract generates the app's typed client, so
+- **Accounts**, live now with email sign-in, behind a Java API whose contract generates the app's typed client, so
   the two can't drift apart.
 
 It's a SvelteKit app with a Spring Boot and PostGIS server, and Python tools that turn the wiki into data.
@@ -45,8 +45,8 @@ It's a SvelteKit app with a Spring Boot and PostGIS server, and Python tools tha
 
 ## Status
 
-In development. The web preview has 133 routes around Cape Town; accounts, offline maps and the phone apps are the
-current release.
+In development. The web preview has 133 routes around Cape Town, and accounts are live. Offline maps and the phone apps
+are the rest of the current release.
 
 ## What's next
 
