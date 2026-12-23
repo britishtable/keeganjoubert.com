@@ -14,7 +14,7 @@ export const projects: Project[] = [
   {
     slug: 'student-trove', name: 'Student Trove', color: 'var(--trove)', icon: '/icons/studenttrove.png',
     problem: 'Every student planner I tried was either thin on features or expensive.',
-    approach: 'A student-first app with far more features than the alternatives and a cheap premium tier. Built by a student, for students.',
+    approach: 'Two student-first apps, Study Planner and Study Lab, with far more features than the alternatives and a cheap premium tier. Built by a student, for students.',
     resultLabel: 'Result', result: '4.8★ on Google Play, nearly 4,000 downloads',
   },
   {

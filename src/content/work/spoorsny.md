@@ -6,6 +6,7 @@ summary: "A hiking app for the Western Cape: planning, on the trail, and reports
 links:
   - { label: "Early web preview", url: "https://spoorsny.app/" }
   - { label: "Code on GitHub", url: "https://github.com/britishtable/Spoorsny" }
+app: { url: "https://spoorsny.app/", category: "TravelApplication", os: "Web" }
 ---
 
 ## The problem

@@ -3,8 +3,8 @@ import '../styles/global.css';
 import TopBar from '../components/TopBar.astro';
 import Footer from '../components/Footer.astro';
 
-interface Props { title: string; description: string; accent?: string; noindex?: boolean }
-const { title, description, accent, noindex = false } = Astro.props;
+interface Props { title: string; description: string; accent?: string; noindex?: boolean; jsonLd?: object }
+const { title, description, accent, noindex = false, jsonLd } = Astro.props;
 // Pages are built as plain files (about.html) but served without the extension.
 const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1'), Astro.site);
 const image = new URL('/og.png', Astro.site);
@@ -25,6 +25,7 @@ const image = new URL('/og.png', Astro.site);
     <meta property="og:image" content={image} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0d1215" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
   </head>
   <body style={accent ? `--accent: ${accent}` : undefined}>
     <TopBar />

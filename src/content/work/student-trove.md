@@ -8,6 +8,7 @@ links:
   - { label: "Study Lab on Google Play", url: "https://play.google.com/store/apps/details?id=dev.britishtable.studylab" }
   - { label: "studenttrove.co.za", url: "https://studenttrove.co.za/" }
   - { label: "Showcase on GitHub", url: "https://github.com/britishtable/student-trove" }
+app: { url: "https://studenttrove.co.za/", category: "EducationalApplication", os: "Android, Web" }
 ---
 
 ## The problem

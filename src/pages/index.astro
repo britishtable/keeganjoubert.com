@@ -11,8 +11,9 @@ import TrekDemo from '../components/demos/TrekDemo.astro';
 import PhoneFrame from '../components/PhoneFrame.astro';
 import { stills } from '../data/stills';
 import { projects } from '../data/projects';
+import { identity } from '../data/schema';
 ---
-<Base title="Keegan Joubert" description="Software developer in Cape Town. I build the apps I'd want to use, and keep the important parts free.">
+<Base title="Keegan Joubert – Developer of Student Trove and Spoorsny" description="Software developer in Cape Town and founder of Student Trove. I build the apps I'd want to use (Study Planner, Study Lab, Spoorsny) and keep the important parts free." jsonLd={identity}>
   <Hero />
   <RouteLine />
   <TrailMap />

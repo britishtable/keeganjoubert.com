@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { softwareApp } from '../../data/schema';
 
 export async function getStaticPaths() {
   return (await getCollection('work')).map(entry => ({ params: { slug: entry.id }, props: { entry } }));
@@ -8,8 +9,9 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const slug = entry.id;
+const jsonLd = entry.data.app && softwareApp(entry.data.name, entry.data.summary, entry.data.app);
 ---
-<Base title={`${entry.data.name} — Keegan Joubert`} description={entry.data.summary}>
+<Base title={`${entry.data.name} — Keegan Joubert`} description={entry.data.summary} jsonLd={jsonLd}>
   <main class="case" style={`--c: ${entry.data.color}`}>
     <a class="back" href={`/#${slug}`}>← Back</a>
     <div class="head">

@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import { identity } from '../data/schema';
 ---
-<Base title="About — Keegan Joubert" description="Keegan Joubert is a software developer in Cape Town who builds the apps he'd want to use, and keeps the important parts free.">
+<Base jsonLd={identity} title="About Keegan Joubert – Software developer in Cape Town" description="Keegan Joubert is a software developer in Cape Town who builds the apps he'd want to use, and keeps the important parts free.">
   <main class="about">
-    <h1>About</h1>
+    <h1>About Keegan Joubert</h1>
     <p>I'm a software developer in Cape Town, heading towards product management.</p>
     <p>I work the same way on everything: I find a real problem I have myself, where the apps out there aren't as good as they'd be if it were up to me, and I build the one I'd want. I put the effort into powerful features and keep the important parts free, rather than squeezing it for money.</p>
     <p>Most of my free time goes to the mountains: hiking, scrambling and climbing around Cape Town and further into the Western Cape. Otherwise it's tennis, guitar, music and indoor bouldering.</p>

@@ -25,6 +25,8 @@ const work = defineCollection({
     icon: z.string(),
     summary: z.string(),
     links: z.array(z.object({ label: z.string(), url: z.string().url() })),
+    // The live app, for the page's SoftwareApplication structured data. Left out when there is nothing to point at.
+    app: z.object({ url: z.string().url(), category: z.string(), os: z.string() }).optional(),
   }),
 });
 
